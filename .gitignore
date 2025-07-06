@@ -57,6 +57,9 @@ dist/
 # package-lock.json
 # yarn.lock
 
+# Frontend (repositório separado)
+frontend/
+
 # Historico HTML (arquivos temporários)
 historico-html/*.html
 historico-html/*.json
