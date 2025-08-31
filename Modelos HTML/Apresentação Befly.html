@@ -1,0 +1,2038 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Darede à Nuvem - Soluções GenAI para Befly</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: #0a0a0a;
+            color: #ffffff;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Animated Background */
+        .background-animation {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            z-index: 0;
+            background: linear-gradient(125deg, #0a0a0a 0%, #0f2818 50%, #0a0a0a 100%);
+        }
+
+        /* Particle Network Effect */
+        .particles {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .particle {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: #11713F;
+            border-radius: 50%;
+            opacity: 0.3;
+            animation: float 20s infinite linear;
+        }
+
+        @keyframes float {
+            from {
+                transform: translateY(100vh) translateX(0);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.3;
+            }
+            90% {
+                opacity: 0.3;
+            }
+            to {
+                transform: translateY(-100vh) translateX(100px);
+                opacity: 0;
+            }
+        }
+
+        .presentation-container {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            z-index: 10;
+        }
+
+        .slide {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transform: translateX(100%) scale(0.9);
+            transition: all 1s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            padding: 60px;
+        }
+
+        .slide.active {
+            opacity: 1;
+            transform: translateX(0) scale(1);
+        }
+
+        .slide.prev {
+            transform: translateX(-100%) scale(0.9);
+        }
+
+        .slide-content {
+            max-width: 1400px;
+            width: 100%;
+            text-align: center;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* Logo Darede */
+        .darede-logo {
+            margin-bottom: 40px;
+            animation: logoGlow 3s ease-in-out infinite;
+        }
+
+        .darede-logo svg {
+            height: 60px;
+            width: auto;
+            filter: drop-shadow(0 0 30px rgba(17, 113, 63, 0.5));
+        }
+
+        @keyframes logoGlow {
+            0%, 100% { filter: drop-shadow(0 0 30px rgba(17, 113, 63, 0.5)); }
+            50% { filter: drop-shadow(0 0 50px rgba(17, 113, 63, 0.8)); }
+        }
+
+        /* Logo positioning */
+        .logo-darede {
+            position: absolute;
+            top: 30px;
+            right: 30px;
+            z-index: 100;
+            opacity: 0.9;
+        }
+
+        .logo-darede img {
+            height: 40px;
+            width: auto;
+            filter: drop-shadow(0 0 20px rgba(17, 113, 63, 0.3));
+        }
+
+        /* Typography with Neon Effect */
+        h1 {
+            font-size: 4.5rem;
+            font-weight: 900;
+            margin-bottom: 30px;
+            background: linear-gradient(135deg, #ffffff 0%, #11713F 50%, #ffffff 100%);
+            background-size: 200% 200%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: gradientText 3s ease infinite;
+            text-shadow: 0 0 80px rgba(17, 113, 63, 0.5);
+            letter-spacing: -2px;
+        }
+
+        @keyframes gradientText {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        h2 {
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 30px;
+            color: #ffffff;
+            text-shadow: 0 0 30px rgba(17, 113, 63, 0.3);
+        }
+
+        h3 {
+            font-size: 2rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: #11713F;
+            text-shadow: 0 0 20px rgba(17, 113, 63, 0.5);
+        }
+
+        p {
+            font-size: 1.3rem;
+            line-height: 1.8;
+            margin-bottom: 20px;
+            color: rgba(255, 255, 255, 0.9);
+            font-weight: 300;
+        }
+
+        /* Glassmorphism Cards */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 30px;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .glass-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, transparent 0%, rgba(17, 113, 63, 0.1) 100%);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .glass-card:hover {
+            transform: translateY(-10px) scale(1.02);
+            border-color: #11713F;
+            box-shadow: 0 20px 40px rgba(17, 113, 63, 0.3),
+                        0 0 60px rgba(17, 113, 63, 0.1) inset;
+        }
+
+        .glass-card:hover::before {
+            opacity: 1;
+        }
+
+        /* Evolution Timeline with Animation */
+        .evolution-timeline {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 60px 0;
+            position: relative;
+        }
+
+        .timeline-item {
+            flex: 1;
+            text-align: center;
+            position: relative;
+            padding: 20px;
+            opacity: 0;
+            transform: translateY(50px);
+            animation: slideUpFade 0.8s ease-out forwards;
+        }
+
+        .timeline-item:nth-child(1) { animation-delay: 0.2s; }
+        .timeline-item:nth-child(2) { animation-delay: 0.4s; }
+        .timeline-item:nth-child(3) { animation-delay: 0.6s; }
+        .timeline-item:nth-child(4) { animation-delay: 0.8s; }
+
+        @keyframes slideUpFade {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .timeline-circle {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #11713F 0%, #0D512E 100%);
+            margin: 0 auto 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: white;
+            position: relative;
+            box-shadow: 0 0 40px rgba(17, 113, 63, 0.5);
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { 
+                box-shadow: 0 0 40px rgba(17, 113, 63, 0.5);
+                transform: scale(1);
+            }
+            50% { 
+                box-shadow: 0 0 60px rgba(17, 113, 63, 0.8);
+                transform: scale(1.05);
+            }
+        }
+
+        /* Timeline Animation States */
+        .timeline-title {
+            opacity: 0;
+            transform: translateY(-30px);
+            transition: all 0.8s ease;
+        }
+
+        .timeline-title.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .timeline-connector {
+            position: absolute;
+            top: 60px;
+            left: 0;
+            right: 0;
+            width: 0%;
+            margin: 0 auto;
+            height: 3px;
+            background: linear-gradient(90deg, #11713F 0%, #F1A22D 50%, #11713F 100%);
+            background-size: 200% 100%;
+            animation: flowAnimation 3s linear infinite;
+            z-index: -1;
+            transition: width 1s ease;
+        }
+
+        .timeline-connector.show {
+            width: 80%;
+        }
+
+        .timeline-item {
+            flex: 1;
+            text-align: center;
+            position: relative;
+            padding: 20px;
+            opacity: 0;
+            transform: translateY(50px) scale(0.8);
+            transition: all 0.8s ease;
+        }
+
+        .timeline-item.show {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+
+        .timeline-footer {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s ease;
+        }
+
+        .timeline-footer.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        @keyframes flowAnimation {
+            0% { background-position: 0% 0%; }
+            100% { background-position: 200% 0%; }
+        }
+
+        /* Stats Grid with Hover Effects */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 30px;
+            margin: 50px 0;
+        }
+
+        .stat-card {
+            background: rgba(17, 113, 63, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 25px;
+            padding: 40px;
+            text-align: center;
+            border: 2px solid rgba(17, 113, 63, 0.3);
+            position: relative;
+            overflow: hidden;
+            transition: all 0.4s ease;
+        }
+
+        .stat-card::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(17, 113, 63, 0.3), transparent);
+            transform: rotate(45deg);
+            transition: all 0.5s ease;
+            opacity: 0;
+        }
+
+        .stat-card:hover::after {
+            animation: shimmer 0.5s ease;
+        }
+
+        @keyframes shimmer {
+            0% {
+                transform: translateX(-100%) translateY(-100%) rotate(45deg);
+                opacity: 0;
+            }
+            50% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateX(100%) translateY(100%) rotate(45deg);
+                opacity: 0;
+            }
+        }
+
+        .stat-number {
+            font-size: 3.5rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, #11713F 0%, #F1A22D 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 15px;
+            display: block;
+        }
+
+        .stat-label {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 1.1rem;
+            line-height: 1.5;
+        }
+
+        /* Solutions Grid */
+        .solutions-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 30px;
+            margin: 50px 0;
+        }
+
+        .solution-card {
+            background: linear-gradient(135deg, rgba(17, 113, 63, 0.1) 0%, rgba(13, 81, 46, 0.05) 100%);
+            backdrop-filter: blur(15px);
+            border-radius: 20px;
+            padding: 35px;
+            border: 1px solid rgba(17, 113, 63, 0.3);
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .solution-card:hover {
+            transform: translateY(-10px) rotateX(5deg);
+            box-shadow: 0 30px 60px rgba(17, 113, 63, 0.4);
+            border-color: #11713F;
+        }
+
+        .solution-icon {
+            width: 70px;
+            height: 70px;
+            margin: 0 auto 20px;
+            background: linear-gradient(135deg, #11713F 0%, #0D512E 100%);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 1.5rem;
+            box-shadow: 0 10px 30px rgba(17, 113, 63, 0.4);
+        }
+
+        /* AWS Icons */
+        .aws-icons {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 20px;
+            margin: 40px 0;
+        }
+
+        .aws-icon {
+            padding: 18px 30px;
+            background: linear-gradient(135deg, #F1A22D 0%, #ff9500 100%);
+            border-radius: 50px;
+            color: white;
+            font-weight: 700;
+            font-size: 1rem;
+            box-shadow: 0 10px 30px rgba(241, 162, 45, 0.3);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .aws-icon::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: width 0.6s ease, height 0.6s ease;
+        }
+
+        .aws-icon:hover {
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 15px 40px rgba(241, 162, 45, 0.5);
+        }
+
+        .aws-icon:hover::before {
+            width: 100%;
+            height: 100%;
+        }
+
+        /* Navigation */
+        .navigation {
+            position: fixed;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 20px;
+            z-index: 1000;
+        }
+
+        .nav-btn {
+            padding: 15px 35px;
+            background: linear-gradient(135deg, rgba(17, 113, 63, 0.2) 0%, rgba(17, 113, 63, 0.1) 100%);
+            backdrop-filter: blur(10px);
+            border: 2px solid #11713F;
+            border-radius: 50px;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .nav-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(17, 113, 63, 0.4), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .nav-btn:hover::before {
+            left: 100%;
+        }
+
+        .nav-btn:hover {
+            background: linear-gradient(135deg, #11713F 0%, #0D512E 100%);
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(17, 113, 63, 0.5);
+        }
+
+        /* Navigation Dots */
+        .nav-dots {
+            position: fixed;
+            right: 40px;
+            top: 50%;
+            transform: translateY(-50%);
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            z-index: 1000;
+        }
+
+        .nav-dot {
+            width: 15px;
+            height: 15px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            border: 2px solid rgba(17, 113, 63, 0.5);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .nav-dot::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background: #11713F;
+            transform: translate(-50%, -50%) scale(0);
+            transition: transform 0.3s ease;
+        }
+
+        .nav-dot.active {
+            background: rgba(17, 113, 63, 0.3);
+            border-color: #11713F;
+            transform: scale(1.3);
+        }
+
+        .nav-dot.active::after {
+            transform: translate(-50%, -50%) scale(1);
+        }
+
+        /* Slide Indicator */
+        .slide-indicator {
+            position: absolute;
+            bottom: 30px;
+            right: 50px;
+            font-size: 1rem;
+            color: rgba(255, 255, 255, 0.5);
+            font-weight: 600;
+            letter-spacing: 2px;
+        }
+
+        /* Feature Items */
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin: 40px 0;
+        }
+
+        .feature-item {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0.02) 100%);
+            backdrop-filter: blur(10px);
+            padding: 25px;
+            border-radius: 15px;
+            border-left: 4px solid #11713F;
+            transition: all 0.3s ease;
+        }
+
+        .feature-item:hover {
+            transform: translateX(10px);
+            background: linear-gradient(135deg, rgba(17, 113, 63, 0.2) 0%, rgba(17, 113, 63, 0.1) 100%);
+        }
+
+        /* Impact Numbers */
+        .impact-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 30px;
+            margin-top: 30px;
+        }
+
+        .impact-item {
+            text-align: center;
+        }
+
+        .impact-number {
+            font-size: 3rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, #F1A22D 0%, #11713F 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            display: block;
+            margin-bottom: 10px;
+        }
+
+        .impact-label {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 1rem;
+        }
+
+        /* Lists */
+        ul {
+            text-align: left;
+            max-width: 100%;
+            margin: 0;
+            padding: 0;
+            list-style: none;
+        }
+
+        li {
+            margin-bottom: 15px;
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 1.1rem;
+            padding-left: 30px;
+            position: relative;
+        }
+
+        li::before {
+            content: '▸';
+            position: absolute;
+            left: 0;
+            color: #11713F;
+            font-size: 1.3rem;
+        }
+
+        /* Accent Text */
+        .accent {
+            color: #F1A22D;
+            font-weight: 700;
+        }
+
+        .green-accent {
+            color: #11713F;
+            font-weight: 700;
+        }
+
+        /* Befly logo */
+        .befly-logo {
+            display: inline-block;
+            font-size: 2rem;
+            font-weight: bold;
+            color: #ff6b35;
+            text-shadow: 0 0 20px rgba(255, 107, 53, 0.5);
+        }
+
+        /* Animations */
+        /* Chat and Action Animations */
+        .chat-message {
+            transition: opacity 0.5s ease;
+        }
+
+        .action-step {
+            transition: all 0.5s ease;
+            transform: translateX(-20px);
+        }
+
+        .action-step.show {
+            opacity: 1 !important;
+            transform: translateX(0);
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(40px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .fade-in-up {
+            animation: fadeInUp 1s ease-out both;
+        }
+
+        .delay-1 { animation-delay: 0.1s; }
+        .delay-2 { animation-delay: 0.2s; }
+        .delay-3 { animation-delay: 0.3s; }
+        .delay-4 { animation-delay: 0.4s; }
+        .delay-5 { animation-delay: 0.5s; }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            h1 { font-size: 3rem; }
+            h2 { font-size: 2rem; }
+            h3 { font-size: 1.5rem; }
+            p, li { font-size: 1rem; }
+            
+            .evolution-timeline {
+                flex-direction: column;
+                gap: 30px;
+            }
+            
+            .timeline-connector {
+                display: none;
+            }
+            
+            .stats-grid,
+            .solutions-grid,
+            .impact-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .slide {
+                padding: 30px;
+            }
+            
+            .nav-dots {
+                right: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Animated Background -->
+    <div class="background-animation"></div>
+    
+    <!-- Particle Effect -->
+    <div class="particles" id="particles"></div>
+
+    <div class="presentation-container">
+
+        <!-- Slide 1: Título -->
+        <div class="slide active">
+            <div class="slide-content">
+                <div class="darede-logo fade-in-up">
+                    <svg viewBox="0 0 200 60" fill="#11713F">
+                        <text x="10" y="40" font-family="Arial, sans-serif" font-size="35" font-weight="bold">DAREDE</text>
+                    </svg>
+                </div>
+                <h1 class="fade-in-up delay-1">Transformando o Turismo com IA Generativa</h1>
+                <h2 class="fade-in-up delay-2">Uma parceria entre <span class="green-accent">Darede</span> e <span class="befly-logo">Befly</span></h2>
+                <p style="font-size: 1.5rem; margin-top: 50px;" class="fade-in-up delay-3">
+                    Unindo <span class="accent">pessoas</span>, <span class="accent">tecnologia</span> e <span class="accent">negócios</span> 
+                    para criar experiências extraordinárias
+                </p>
+                <p style="font-size: 1.2rem; margin-top: 30px;" class="fade-in-up delay-4">
+                    <span class="green-accent">Parceiro Premier AWS</span> | Especialistas em Cloud e IA
+                </p>
+            </div>
+            <div class="slide-indicator">01 / 10</div>
+        </div>
+
+        <!-- Slide 2: Panorama do Mercado -->
+        <div class="slide">
+            <div class="slide-content">
+                <h2 class="fade-in-up">O Momento da IA no Turismo</h2>
+                <div class="stats-grid">
+                    <div class="stat-card glass-card fade-in-up delay-1">
+                        <span class="stat-number">73%</span>
+                        <span class="stat-label">das empresas de turismo já investem em IA</span>
+                    </div>
+                    <div class="stat-card glass-card fade-in-up delay-2">
+                        <span class="stat-number">$1.2T</span>
+                        <span class="stat-label">mercado global de turismo até 2025</span>
+                    </div>
+                    <div class="stat-card glass-card fade-in-up delay-3">
+                        <span class="stat-number">85%</span>
+                        <span class="stat-label">dos viajantes querem experiências personalizadas</span>
+                    </div>
+                    <div class="stat-card glass-card fade-in-up delay-4">
+                        <span class="stat-number">40%</span>
+                        <span class="stat-label">de redução em custos operacionais com IA</span>
+                    </div>
+                </div>
+                <div class="glass-card" style="margin-top: 40px; padding: 25px;">
+                    <p style="font-size: 1.4rem; margin: 0;">
+                        <span class="accent">Brasil:</span> Mercado de turismo movimenta <span class="green-accent">R$ 150 bilhões/ano</span> 
+                        com potencial de transformação digital exponencial
+                    </p>
+                </div>
+            </div>
+            <div class="slide-indicator">02 / 10</div>
+        </div>
+
+        <!-- Slide 3: Evolução da IA -->
+        <div class="slide">
+            <div class="slide-content">
+                <h2 class="fade-in-up">A Jornada Evolutiva da IA</h2>
+                <div class="evolution-timeline">
+                    <div class="timeline-connector"></div>
+                    <div class="timeline-item">
+                        <div class="timeline-circle">LLM</div>
+                        <h3>Modelos de Linguagem</h3>
+                        <p>Respostas baseadas em conhecimento pré-treinado</p>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-circle">RAG</div>
+                        <h3>Retrieval-Augmented</h3>
+                        <p>Integração com dados proprietários em tempo real</p>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-circle" style="font-size: 1.8rem;">Ações</div>
+                        <h3>Agentes de IA</h3>
+                        <p>Execução autônoma de tarefas específicas</p>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-circle" style="font-size: 1.4rem;">AG IA</div>
+                        <h3>Agentic IA</h3>
+                        <p>Ecossistema colaborativo de agentes inteligentes</p>
+                    </div>
+                </div>
+                <div class="glass-card" style="margin-top: 40px;">
+                    <p style="font-size: 1.3rem; margin: 0;">
+                        Cada fase resolve problemas específicos, criando <span class="green-accent">valor exponencial</span> para o negócio
+                    </p>
+                </div>
+            </div>
+            <div class="slide-indicator">03 / 10</div>
+        </div>
+
+        <!-- Slide 4: LLMs - Fase 1 -->
+        <div class="slide">
+            <div class="slide-content">
+                <h2 class="fade-in-up">Fase 1: LLMs - Large Language Models</h2>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 40px; margin-top: 50px;">
+                    <div class="glass-card fade-in-up delay-1">
+                        <h3>O que são?</h3>
+                        <p>Modelos treinados em vastos datasets que geram respostas baseadas em padrões aprendidos</p>
+                        <ul style="margin-top: 20px;">
+                            <li>GPT, Claude, Gemini</li>
+                            <li>Bilhões de parâmetros</li>
+                            <li>Conhecimento generalista</li>
+                        </ul>
+                    </div>
+                    <div class="glass-card fade-in-up delay-2">
+                        <h3>Aplicação no Turismo</h3>
+                        <p>Chatbot básico para atendimento inicial</p>
+                        <div style="margin-top: 20px; padding: 15px; background: rgba(255, 107, 53, 0.1); border-radius: 10px;">
+                            <p style="margin: 0;"><span class="accent">Exemplo:</span> "Quais são os pontos turísticos do Rio?"</p>
+                        </div>
+                        <p style="color: #ff6b6b; margin-top: 20px;">
+                            <strong>Limitação:</strong> Sem acesso a dados específicos da Befly
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="slide-indicator">04 / 10</div>
+        </div>
+
+        <!-- Slide 5: RAG - Fase 2 -->
+        <div class="slide">
+            <div class="slide-content">
+                <h2 class="fade-in-up">Fase 2: RAG - Retrieval-Augmented Generation</h2>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 40px; margin-top: 50px;">
+                    <div class="glass-card fade-in-up delay-1">
+                        <h3>Evolução Necessária</h3>
+                        <p>LLMs conectados a bases de dados proprietárias</p>
+                        <ul style="margin-top: 20px;">
+                            <li>Acesso a dados em tempo real</li>
+                            <li>Informações sempre atualizadas</li>
+                            <li>Contexto específico do negócio</li>
+                        </ul>
+                    </div>
+                    <div class="glass-card fade-in-up delay-2">
+                        <h3>Aplicação na Befly</h3>
+                        <p>Assistente com conhecimento completo do catálogo</p>
+                        <div style="margin-top: 20px; padding: 15px; background: rgba(17, 113, 63, 0.1); border-radius: 10px;">
+                            <p style="margin: 0;"><span class="green-accent">Exemplo:</span> "Quais pacotes para Cancun estão disponíveis este mês?"</p>
+                        </div>
+                        <p style="color: #11713F; margin-top: 20px;">
+                            <strong>Vantagem:</strong> Respostas precisas com preços e disponibilidade real
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="slide-indicator">05 / 10</div>
+        </div>
+
+        <!-- Slide 6: IA Agents - Fase 3 -->
+        <div class="slide">
+            <div class="slide-content">
+                <h2 class="fade-in-up">Fase 3: IA Agents - Agentes com Ações</h2>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 40px; margin-top: 50px;">
+                    <div class="glass-card fade-in-up delay-1">
+                        <h3>Além das Respostas</h3>
+                        <p>IA que executa tarefas e integra sistemas</p>
+                        <ul style="margin-top: 20px;">
+                            <li>Processamento de reservas</li>
+                            <li>Emissão de documentos</li>
+                            <li>Integração com APIs</li>
+                        </ul>
+                    </div>
+                    <div class="glass-card fade-in-up delay-2">
+                        <h3>Transformação Befly</h3>
+                        <p>Automação completa da jornada</p>
+                        <div style="margin-top: 20px; padding: 15px; background: rgba(241, 162, 45, 0.1); border-radius: 10px;">
+                            <p style="margin: 0;"><span class="accent">Ação:</span> "Reserve o pacote, processe o pagamento e envie os vouchers"</p>
+                        </div>
+                        <p style="color: #11713F; margin-top: 20px;">
+                            <strong>Impacto:</strong> 80% de redução no tempo de processamento
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="slide-indicator">06 / 10</div>
+        </div>
+
+        <!-- Slide 7: Demonstração Visual de Agente em Ação -->
+        <div class="slide">
+            <div class="logo-darede">
+                <img src="https://lps-geral.s3.us-east-1.amazonaws.com/agente-ia-empresas/assets/logo-darede-white.png" alt="Darede">
+            </div>
+            <div class="slide-content">
+                <h2 class="fade-in-up">Agente de IA em Ação - Demonstração ao Vivo</h2>
+                <p style="text-align: center; font-size: 1.2rem; color: #F1A22D; margin-bottom: 30px;">
+                    Veja como um agente executa tarefas reais no sistema Befly
+                </p>
+                
+                <!-- Chat Interface Demo -->
+                <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 40px; align-items: start;">
+                    <!-- Left: Chat Messages -->
+                    <div>
+                        <h3 style="color: #11713F; margin-bottom: 20px;">Conversa com Cliente</h3>
+                        <div class="glass-card" style="padding: 20px;">
+                            <!-- Customer Message -->
+                            <div class="chat-message customer-msg" style="opacity: 0;">
+                                <div style="background: rgba(241, 162, 45, 0.2); padding: 15px; border-radius: 10px; margin-bottom: 15px;">
+                                    <p style="margin: 0; font-size: 0.95rem;"><strong>Cliente:</strong></p>
+                                    <p style="margin: 5px 0 0 0;">"Reserve o pacote Cancun Premium para 2 pessoas, partida dia 15/03"</p>
+                                </div>
+                            </div>
+                            
+                            <!-- Agent Response -->
+                            <div class="chat-message agent-msg" style="opacity: 0;">
+                                <div style="background: rgba(17, 113, 63, 0.2); padding: 15px; border-radius: 10px;">
+                                    <p style="margin: 0; font-size: 0.95rem;"><strong>Agente IA:</strong></p>
+                                    <p style="margin: 5px 0 0 0;">"Perfeito! Vou processar sua reserva agora..."</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Right: Actions Being Executed -->
+                    <div>
+                        <h3 style="color: #11713F; margin-bottom: 20px;">Ações Executadas em Tempo Real</h3>
+                        <div class="glass-card" style="padding: 25px; background: linear-gradient(135deg, rgba(17, 113, 63, 0.05), rgba(241, 162, 45, 0.05));">
+                            
+                            <!-- Action Steps -->
+                            <div class="action-step" id="action-1" style="opacity: 0; margin-bottom: 20px;">
+                                <div style="display: flex; align-items: center; gap: 15px;">
+                                    <div class="action-icon" style="width: 40px; height: 40px; background: linear-gradient(135deg, #11713F, #0D512E); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white;">
+                                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <polyline points="9 11 12 14 22 4"></polyline>
+                                            <path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"></path>
+                                        </svg>
+                                    </div>
+                                    <div style="flex: 1;">
+                                        <p style="margin: 0; font-weight: bold; color: #11713F;">1. Verificando Disponibilidade</p>
+                                        <p style="margin: 5px 0 0 0; font-size: 0.9rem; opacity: 0.8;">Consultando sistema de reservas...</p>
+                                        <div style="margin-top: 8px; background: rgba(17, 113, 63, 0.1); border-radius: 5px; padding: 8px;">
+                                            <code style="font-size: 0.85rem; color: #11713F;">GET /api/packages/cancun-premium/availability?date=2024-03-15&pax=2</code>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="action-step" id="action-2" style="opacity: 0; margin-bottom: 20px;">
+                                <div style="display: flex; align-items: center; gap: 15px;">
+                                    <div class="action-icon" style="width: 40px; height: 40px; background: linear-gradient(135deg, #11713F, #0D512E); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white;">
+                                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                                            <circle cx="12" cy="7" r="4"></circle>
+                                        </svg>
+                                    </div>
+                                    <div style="flex: 1;">
+                                        <p style="margin: 0; font-weight: bold; color: #11713F;">2. Bloqueando Vagas</p>
+                                        <p style="margin: 5px 0 0 0; font-size: 0.9rem; opacity: 0.8;">Reservando lugares no sistema...</p>
+                                        <div style="margin-top: 8px; background: rgba(17, 113, 63, 0.1); border-radius: 5px; padding: 8px;">
+                                            <code style="font-size: 0.85rem; color: #11713F;">POST /api/bookings/hold {package_id: "CAN-PREM", passengers: 2}</code>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="action-step" id="action-3" style="opacity: 0; margin-bottom: 20px;">
+                                <div style="display: flex; align-items: center; gap: 15px;">
+                                    <div class="action-icon" style="width: 40px; height: 40px; background: linear-gradient(135deg, #11713F, #0D512E); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white;">
+                                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect>
+                                            <line x1="1" y1="10" x2="23" y2="10"></line>
+                                        </svg>
+                                    </div>
+                                    <div style="flex: 1;">
+                                        <p style="margin: 0; font-weight: bold; color: #11713F;">3. Processando Pagamento</p>
+                                        <p style="margin: 5px 0 0 0; font-size: 0.9rem; opacity: 0.8;">Iniciando transação segura...</p>
+                                        <div style="margin-top: 8px; background: rgba(17, 113, 63, 0.1); border-radius: 5px; padding: 8px;">
+                                            <code style="font-size: 0.85rem; color: #11713F;">POST /api/payments/process {amount: 8900.00, method: "credit"}</code>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="action-step" id="action-4" style="opacity: 0;">
+                                <div style="display: flex; align-items: center; gap: 15px;">
+                                    <div class="action-icon" style="width: 40px; height: 40px; background: linear-gradient(135deg, #F1A22D, #ff9500); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white;">
+                                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                                            <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                                        </svg>
+                                    </div>
+                                    <div style="flex: 1;">
+                                        <p style="margin: 0; font-weight: bold; color: #F1A22D;">4. Confirmação Enviada!</p>
+                                        <p style="margin: 5px 0 0 0; font-size: 0.9rem; opacity: 0.8;">Reserva #BF2024-789 confirmada</p>
+                                        <div style="margin-top: 8px; background: rgba(241, 162, 45, 0.1); border-radius: 5px; padding: 8px;">
+                                            <code style="font-size: 0.85rem; color: #F1A22D;">✓ E-mail enviado | ✓ WhatsApp enviado | ✓ Voucher gerado</code>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Summary -->
+                <div class="glass-card" style="margin-top: 30px; background: linear-gradient(135deg, rgba(17, 113, 63, 0.2), rgba(241, 162, 45, 0.1)); text-align: center; padding: 20px;">
+                    <p style="font-size: 1.2rem; margin: 0;">
+                        <span class="green-accent">Tempo total:</span> <span style="font-size: 1.5rem; color: #F1A22D;">8 segundos</span> | 
+                        <span class="green-accent">Ações executadas:</span> <span style="font-size: 1.5rem; color: #F1A22D;">4 sistemas integrados</span>
+                    </p>
+                </div>
+            </div>
+            <div class="slide-indicator">07 / 12</div>
+        </div>
+
+        <!-- Slide 8: Agentic AI - Fase 4 -->
+        <div class="slide">
+            <div class="slide-content">
+                <h2 class="fade-in-up">Fase 4: Agentic AI - O Futuro é Autônomo</h2>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 40px; margin-top: 50px;">
+                    <div class="glass-card fade-in-up delay-1">
+                        <h3>Inteligência Colaborativa</h3>
+                        <p>Múltiplos agentes trabalhando em conjunto</p>
+                        <ul style="margin-top: 20px;">
+                            <li>Decisões autônomas complexas</li>
+                            <li>Aprendizado contínuo</li>
+                            <li>Otimização em tempo real</li>
+                        </ul>
+                    </div>
+                    <div class="glass-card fade-in-up delay-2">
+                        <h3>Visão Befly 2025</h3>
+                        <p>Ecossistema inteligente de turismo</p>
+                        <div style="margin-top: 20px; padding: 15px; background: linear-gradient(135deg, rgba(17, 113, 63, 0.1), rgba(241, 162, 45, 0.1)); border-radius: 10px;">
+                            <p style="margin: 0;"><span class="green-accent">Resultado:</span> Experiências extraordinárias criadas autonomamente</p>
+                        </div>
+                        <p style="color: #F1A22D; margin-top: 20px;">
+                            <strong>Transformação:</strong> De operador para orquestrador de experiências
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="slide-indicator">07 / 10</div>
+        </div>
+
+        <!-- Slide 8: Amazon Nova Travel Workflow -->
+        <div class="slide">
+            <div class="logo-darede">
+                <img src="https://lps-geral.s3.us-east-1.amazonaws.com/agente-ia-empresas/assets/logo-darede-white.png" alt="Darede">
+            </div>
+            <div class="slide-content">
+                <h2 class="fade-in-up">Amazon Nova: Workflow Inteligente de Viagem em Ação</h2>
+                <div style="text-align: center; margin: 30px 0;">
+                    <p style="font-size: 1.4rem; color: #F1A22D;">Como a Befly pode orquestrar experiências com Agentic AI</p>
+                </div>
+                
+                <!-- Workflow Visual -->
+                <div style="position: relative; padding: 40px 0;">
+                    <!-- Central Hub -->
+                    <div style="position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 150px; height: 150px; background: linear-gradient(135deg, #11713F, #0D512E); border-radius: 50%; display: flex; align-items: center; justify-content: center; z-index: 10; box-shadow: 0 0 50px rgba(17, 113, 63, 0.6);">
+                        <div style="text-align: center; color: white;">
+                            <div style="font-size: 1.8rem; font-weight: bold;">NOVA</div>
+                            <div style="font-size: 0.9rem;">Orquestrador</div>
+                        </div>
+                    </div>
+                    
+                    <!-- Agent Nodes -->
+                    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 30px; position: relative; z-index: 5;">
+                        <!-- Left Column -->
+                        <div style="display: flex; flex-direction: column; gap: 30px;">
+                            <div class="glass-card fade-in-up delay-1" style="padding: 20px;">
+                                <div style="display: flex; align-items: center; gap: 15px;">
+                                    <div style="width: 50px; height: 50px; background: linear-gradient(135deg, #F1A22D, #ff9500); border-radius: 10px; display: flex; align-items: center; justify-content: center; color: white;">
+                                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+                                            <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+                                            <line x1="12" y1="22.08" x2="12" y2="12"></line>
+                                        </svg>
+                                    </div>
+                                    <div>
+                                        <h4 style="color: #11713F; margin: 0;">Agente de Voos</h4>
+                                        <p style="font-size: 0.9rem; margin: 5px 0;">Busca e compara voos em tempo real</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="glass-card fade-in-up delay-2" style="padding: 20px;">
+                                <div style="display: flex; align-items: center; gap: 15px;">
+                                    <div style="width: 50px; height: 50px; background: linear-gradient(135deg, #F1A22D, #ff9500); border-radius: 10px; display: flex; align-items: center; justify-content: center; color: white;">
+                                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                                            <polyline points="9 22 9 12 15 12 15 22"></polyline>
+                                        </svg>
+                                    </div>
+                                    <div>
+                                        <h4 style="color: #11713F; margin: 0;">Agente de Hotéis</h4>
+                                        <p style="font-size: 0.9rem; margin: 5px 0;">Recomenda acomodações personalizadas</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Center Space for Hub -->
+                        <div></div>
+                        
+                        <!-- Right Column -->
+                        <div style="display: flex; flex-direction: column; gap: 30px;">
+                            <div class="glass-card fade-in-up delay-3" style="padding: 20px;">
+                                <div style="display: flex; align-items: center; gap: 15px;">
+                                    <div style="width: 50px; height: 50px; background: linear-gradient(135deg, #F1A22D, #ff9500); border-radius: 10px; display: flex; align-items: center; justify-content: center; color: white;">
+                                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"></polygon>
+                                            <line x1="8" y1="2" x2="8" y2="18"></line>
+                                            <line x1="16" y1="6" x2="16" y2="22"></line>
+                                        </svg>
+                                    </div>
+                                    <div>
+                                        <h4 style="color: #11713F; margin: 0;">Agente de Roteiros</h4>
+                                        <p style="font-size: 0.9rem; margin: 5px 0;">Cria itinerários otimizados</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="glass-card fade-in-up delay-4" style="padding: 20px;">
+                                <div style="display: flex; align-items: center; gap: 15px;">
+                                    <div style="width: 50px; height: 50px; background: linear-gradient(135deg, #F1A22D, #ff9500); border-radius: 10px; display: flex; align-items: center; justify-content: center; color: white;">
+                                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect>
+                                            <line x1="1" y1="10" x2="23" y2="10"></line>
+                                        </svg>
+                                    </div>
+                                    <div>
+                                        <h4 style="color: #11713F; margin: 0;">Agente Financeiro</h4>
+                                        <p style="font-size: 0.9rem; margin: 5px 0;">Processa pagamentos e documentos</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Bottom Agents -->
+                    <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 30px; margin-top: 30px;">
+                        <div class="glass-card fade-in-up delay-5" style="padding: 20px;">
+                            <div style="display: flex; align-items: center; gap: 15px;">
+                                <div style="width: 50px; height: 50px; background: linear-gradient(135deg, #F1A22D, #ff9500); border-radius: 10px; display: flex; align-items: center; justify-content: center; color: white;">
+                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <circle cx="12" cy="12" r="5"></circle>
+                                        <line x1="12" y1="1" x2="12" y2="3"></line>
+                                        <line x1="12" y1="21" x2="12" y2="23"></line>
+                                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                                        <line x1="1" y1="12" x2="3" y2="12"></line>
+                                        <line x1="21" y1="12" x2="23" y2="12"></line>
+                                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <h4 style="color: #11713F; margin: 0;">Agente de Contexto</h4>
+                                    <p style="font-size: 0.9rem; margin: 5px 0;">Clima, eventos locais e dicas</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="glass-card fade-in-up delay-6" style="padding: 20px;">
+                            <div style="display: flex; align-items: center; gap: 15px;">
+                                <div style="width: 50px; height: 50px; background: linear-gradient(135deg, #F1A22D, #ff9500); border-radius: 10px; display: flex; align-items: center; justify-content: center; color: white;">
+                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <h4 style="color: #11713F; margin: 0;">Agente de Personalização</h4>
+                                    <p style="font-size: 0.9rem; margin: 5px 0;">Adapta ofertas ao perfil do cliente</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Flow Example -->
+                <div class="glass-card" style="margin-top: 40px; background: linear-gradient(135deg, rgba(17, 113, 63, 0.2), rgba(241, 162, 45, 0.1));">
+                    <p style="font-size: 1.2rem; margin-bottom: 15px;">
+                        <span class="green-accent">Exemplo Real:</span> "Quero uma viagem romântica para Cancun em março"
+                    </p>
+                    <div style="display: flex; justify-content: space-around; align-items: center; flex-wrap: wrap; gap: 20px;">
+                        <div style="text-align: center;">
+                            <div style="font-size: 2rem; color: #F1A22D;">0.5s</div>
+                            <div style="font-size: 0.9rem;">Análise de contexto</div>
+                        </div>
+                        <div style="font-size: 2rem;">→</div>
+                        <div style="text-align: center;">
+                            <div style="font-size: 2rem; color: #F1A22D;">2s</div>
+                            <div style="font-size: 0.9rem;">6 agentes ativados</div>
+                        </div>
+                        <div style="font-size: 2rem;">→</div>
+                        <div style="text-align: center;">
+                            <div style="font-size: 2rem; color: #F1A22D;">5s</div>
+                            <div style="font-size: 0.9rem;">Pacote completo pronto</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="slide-indicator">09 / 12</div>
+        </div>
+
+        <!-- Slide 10: Soluções Darede -->
+        <div class="slide">
+            <div class="logo-darede">
+                <img src="https://lps-geral.s3.us-east-1.amazonaws.com/agente-ia-empresas/assets/logo-darede-white.png" alt="Darede">
+            </div>
+            <div class="slide-content">
+                <h2 class="fade-in-up">Arsenal de Soluções Darede em AWS</h2>
+                <div class="aws-icons">
+                    <div class="aws-icon fade-in-up delay-1">Amazon Bedrock</div>
+                    <div class="aws-icon fade-in-up delay-2">Amazon Nova</div>
+                    <div class="aws-icon fade-in-up delay-3">Claude 3</div>
+                    <div class="aws-icon fade-in-up delay-4">SageMaker</div>
+                    <div class="aws-icon fade-in-up delay-5">Personalize</div>
+                </div>
+                <div class="solutions-grid">
+                    <div class="solution-card fade-in-up delay-1">
+                        <div class="solution-icon">RAG</div>
+                        <h3>Knowledge Base Inteligente</h3>
+                        <p>Central unificada de conhecimento com acesso instantâneo a todos os dados do ecossistema Befly</p>
+                    </div>
+                    <div class="solution-card fade-in-up delay-2">
+                        <div class="solution-icon">IDP</div>
+                        <h3>Document Processing</h3>
+                        <p>Processamento automático de contratos, vouchers e documentos com 99% de precisão</p>
+                    </div>
+                    <div class="solution-card fade-in-up delay-3">
+                        <div class="solution-icon">AI</div>
+                        <h3>Agentes Autônomos</h3>
+                        <p>Bots inteligentes que executam tarefas complexas sem intervenção humana</p>
+                    </div>
+                </div>
+            </div>
+            <div class="slide-indicator">10 / 12</div>
+        </div>
+
+        <!-- Slide 11: Casos de Uso Befly -->
+        <div class="slide">
+            <div class="logo-darede">
+                <img src="https://lps-geral.s3.us-east-1.amazonaws.com/agente-ia-empresas/assets/logo-darede-white.png" alt="Darede">
+            </div>
+            <div class="slide-content">
+                <h2 class="fade-in-up">Aplicações Práticas para Befly</h2>
+                <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 30px;">
+                    <div class="glass-card fade-in-up delay-1">
+                        <div style="display: flex; align-items: center; gap: 15px; margin-bottom: 15px;">
+                            <div style="width: 50px; height: 50px; background: linear-gradient(135deg, #11713F, #0D512E); border-radius: 10px; display: flex; align-items: center; justify-content: center; color: white; font-size: 1.5rem;">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                                    <circle cx="12" cy="7" r="4"></circle>
+                                </svg>
+                            </div>
+                            <h3 style="margin: 0;">Concierge Virtual 24/7</h3>
+                        </div>
+                        <ul>
+                            <li>Atendimento em múltiplos idiomas</li>
+                            <li>Conhecimento completo do catálogo</li>
+                            <li>Resolução autônoma de 80% dos casos</li>
+                        </ul>
+                        <p style="color: #11713F; margin-top: 15px;"><strong>ROI:</strong> 60% redução de custos</p>
+                    </div>
+                    <div class="glass-card fade-in-up delay-2">
+                        <div style="display: flex; align-items: center; gap: 15px; margin-bottom: 15px;">
+                            <div style="width: 50px; height: 50px; background: linear-gradient(135deg, #11713F, #0D512E); border-radius: 10px; display: flex; align-items: center; justify-content: center; color: white; font-size: 1.5rem;">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M12 2L2 7l10 5 10-5-10-5z"></path>
+                                    <path d="M2 17l10 5 10-5"></path>
+                                    <path d="M2 12l10 5 10-5"></path>
+                                </svg>
+                            </div>
+                            <h3 style="margin: 0;">Criador de Experiências</h3>
+                        </div>
+                        <ul>
+                            <li>Roteiros personalizados por IA</li>
+                            <li>Otimização de budget automática</li>
+                            <li>Sugestões baseadas em preferências</li>
+                        </ul>
+                        <p style="color: #11713F; margin-top: 15px;"><strong>Impacto:</strong> +40% conversão</p>
+                    </div>
+                    <div class="glass-card fade-in-up delay-3">
+                        <div style="display: flex; align-items: center; gap: 15px; margin-bottom: 15px;">
+                            <div style="width: 50px; height: 50px; background: linear-gradient(135deg, #11713F, #0D512E); border-radius: 10px; display: flex; align-items: center; justify-content: center; color: white; font-size: 1.5rem;">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <line x1="12" y1="20" x2="12" y2="10"></line>
+                                    <line x1="18" y1="20" x2="18" y2="4"></line>
+                                    <line x1="6" y1="20" x2="6" y2="16"></line>
+                                </svg>
+                            </div>
+                            <h3 style="margin: 0;">Analytics Preditivo</h3>
+                        </div>
+                        <ul>
+                            <li>Previsão de demanda</li>
+                            <li>Pricing dinâmico inteligente</li>
+                            <li>Identificação de tendências</li>
+                        </ul>
+                        <p style="color: #11713F; margin-top: 15px;"><strong>Resultado:</strong> +25% revenue</p>
+                    </div>
+                    <div class="glass-card fade-in-up delay-4">
+                        <div style="display: flex; align-items: center; gap: 15px; margin-bottom: 15px;">
+                            <div style="width: 50px; height: 50px; background: linear-gradient(135deg, #11713F, #0D512E); border-radius: 10px; display: flex; align-items: center; justify-content: center; color: white; font-size: 1.5rem;">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+                                </svg>
+                            </div>
+                            <h3 style="margin: 0;">Automação Total</h3>
+                        </div>
+                        <ul>
+                            <li>Processamento de reservas</li>
+                            <li>Emissão de documentos</li>
+                            <li>Reconciliação financeira</li>
+                        </ul>
+                        <p style="color: #11713F; margin-top: 15px;"><strong>Eficiência:</strong> 10x mais rápido</p>
+                    </div>
+                </div>
+            </div>
+            <div class="slide-indicator">11 / 12</div>
+        </div>
+
+        <!-- Slide 12: Próximos Passos -->
+        <div class="slide">
+            <div class="logo-darede">
+                <img src="https://lps-geral.s3.us-east-1.amazonaws.com/agente-ia-empresas/assets/logo-darede-white.png" alt="Darede">
+            </div>
+            <div class="slide-content">
+                <h2 class="fade-in-up delay-1">Vamos Construir o Futuro Juntos</h2>
+                <div class="evolution-timeline">
+                    <div class="timeline-connector show"></div>
+                    <div class="timeline-item show">
+                        <div class="timeline-circle">1</div>
+                        <h3>Workshop</h3>
+                        <p>2 semanas<br>Mapeamento de oportunidades</p>
+                    </div>
+                    <div class="timeline-item show">
+                        <div class="timeline-circle">2</div>
+                        <h3>POC</h3>
+                        <p>4 semanas<br>Prova de conceito</p>
+                    </div>
+                    <div class="timeline-item show">
+                        <div class="timeline-circle">3</div>
+                        <h3>MVP</h3>
+                        <p>8 semanas<br>Primeira entrega</p>
+                    </div>
+                    <div class="timeline-item show">
+                        <div class="timeline-circle">4</div>
+                        <h3>Escala</h3>
+                        <p>Contínuo<br>Evolução constante</p>
+                    </div>
+                </div>
+                <div class="glass-card" style="margin-top: 40px; background: rgba(17, 113, 63, 0.2);">
+                    <h3 style="color: #F1A22D; margin-bottom: 25px;">Resultados Esperados</h3>
+                    <div class="impact-grid">
+                        <div class="impact-item">
+                            <span class="impact-number">40%</span>
+                            <span class="impact-label">Redução de custos operacionais</span>
+                        </div>
+                        <div class="impact-item">
+                            <span class="impact-number">60%</span>
+                            <span class="impact-label">Aumento na satisfação do cliente</span>
+                        </div>
+                        <div class="impact-item">
+                            <span class="impact-number">3x</span>
+                            <span class="impact-label">Velocidade de inovação</span>
+                        </div>
+                    </div>
+                </div>
+                <p style="text-align: center; margin-top: 40px; font-size: 1.5rem;" class="fade-in-up delay-5">
+                    <span class="accent">Transformando o turismo</span> com <span class="green-accent">Inteligência Artificial</span>
+                </p>
+            </div>
+            <div class="slide-indicator">11 / 11</div>
+        </div>
+        <div class="slide">
+            <div class="slide-content">
+                <h2 class="fade-in-up">Amazon Nova: Workflow Inteligente de Viagem em Ação</h2>
+                <div style="text-align: center; margin: 30px 0;">
+                    <p style="font-size: 1.4rem; color: #F1A22D;">Como a Befly pode orquestrar experiências com Agentic AI</p>
+                </div>
+                
+                <!-- Workflow Visual -->
+                <div style="position: relative; padding: 40px 0;">
+                    <!-- Central Hub -->
+                    <div style="position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 150px; height: 150px; background: linear-gradient(135deg, #11713F, #0D512E); border-radius: 50%; display: flex; align-items: center; justify-content: center; z-index: 10; box-shadow: 0 0 50px rgba(17, 113, 63, 0.6);">
+                        <div style="text-align: center; color: white;">
+                            <div style="font-size: 1.8rem; font-weight: bold;">NOVA</div>
+                            <div style="font-size: 0.9rem;">Orquestrador</div>
+                        </div>
+                    </div>
+                    
+                    <!-- Agent Nodes -->
+                    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 30px; position: relative; z-index: 5;">
+                        <!-- Left Column -->
+                        <div style="display: flex; flex-direction: column; gap: 30px;">
+                            <div class="glass-card fade-in-up delay-1" style="padding: 20px;">
+                                <div style="display: flex; align-items: center; gap: 15px;">
+                                    <div style="width: 50px; height: 50px; background: #F1A22D; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem;">✈️</div>
+                                    <div>
+                                        <h4 style="color: #11713F; margin: 0;">Agente de Voos</h4>
+                                        <p style="font-size: 0.9rem; margin: 5px 0;">Busca e compara voos em tempo real</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="glass-card fade-in-up delay-2" style="padding: 20px;">
+                                <div style="display: flex; align-items: center; gap: 15px;">
+                                    <div style="width: 50px; height: 50px; background: #F1A22D; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem;">🏨</div>
+                                    <div>
+                                        <h4 style="color: #11713F; margin: 0;">Agente de Hotéis</h4>
+                                        <p style="font-size: 0.9rem; margin: 5px 0;">Recomenda acomodações personalizadas</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Center Space for Hub -->
+                        <div></div>
+                        
+                        <!-- Right Column -->
+                        <div style="display: flex; flex-direction: column; gap: 30px;">
+                            <div class="glass-card fade-in-up delay-3" style="padding: 20px;">
+                                <div style="display: flex; align-items: center; gap: 15px;">
+                                    <div style="width: 50px; height: 50px; background: #F1A22D; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem;">🗺️</div>
+                                    <div>
+                                        <h4 style="color: #11713F; margin: 0;">Agente de Roteiros</h4>
+                                        <p style="font-size: 0.9rem; margin: 5px 0;">Cria itinerários otimizados</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="glass-card fade-in-up delay-4" style="padding: 20px;">
+                                <div style="display: flex; align-items: center; gap: 15px;">
+                                    <div style="width: 50px; height: 50px; background: #F1A22D; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem;">💳</div>
+                                    <div>
+                                        <h4 style="color: #11713F; margin: 0;">Agente Financeiro</h4>
+                                        <p style="font-size: 0.9rem; margin: 5px 0;">Processa pagamentos e documentos</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Bottom Agents -->
+                    <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 30px; margin-top: 30px;">
+                        <div class="glass-card fade-in-up delay-5" style="padding: 20px;">
+                            <div style="display: flex; align-items: center; gap: 15px;">
+                                <div style="width: 50px; height: 50px; background: #F1A22D; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem;">🌤️</div>
+                                <div>
+                                    <h4 style="color: #11713F; margin: 0;">Agente de Contexto</h4>
+                                    <p style="font-size: 0.9rem; margin: 5px 0;">Clima, eventos locais e dicas</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="glass-card fade-in-up delay-6" style="padding: 20px;">
+                            <div style="display: flex; align-items: center; gap: 15px;">
+                                <div style="width: 50px; height: 50px; background: #F1A22D; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem;">🎯</div>
+                                <div>
+                                    <h4 style="color: #11713F; margin: 0;">Agente de Personalização</h4>
+                                    <p style="font-size: 0.9rem; margin: 5px 0;">Adapta ofertas ao perfil do cliente</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Flow Example -->
+                <div class="glass-card" style="margin-top: 40px; background: linear-gradient(135deg, rgba(17, 113, 63, 0.2), rgba(241, 162, 45, 0.1));">
+                    <p style="font-size: 1.2rem; margin-bottom: 15px;">
+                        <span class="green-accent">Exemplo Real:</span> "Quero uma viagem romântica para Cancun em março"
+                    </p>
+                    <div style="display: flex; justify-content: space-around; align-items: center; flex-wrap: wrap; gap: 20px;">
+                        <div style="text-align: center;">
+                            <div style="font-size: 2rem; color: #F1A22D;">0.5s</div>
+                            <div style="font-size: 0.9rem;">Análise de contexto</div>
+                        </div>
+                        <div style="font-size: 2rem;">→</div>
+                        <div style="text-align: center;">
+                            <div style="font-size: 2rem; color: #F1A22D;">2s</div>
+                            <div style="font-size: 0.9rem;">6 agentes ativados</div>
+                        </div>
+                        <div style="font-size: 2rem;">→</div>
+                        <div style="text-align: center;">
+                            <div style="font-size: 2rem; color: #F1A22D;">5s</div>
+                            <div style="font-size: 0.9rem;">Pacote completo pronto</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="slide-indicator">08 / 11</div>
+        </div>
+
+        <!-- Slide 9: Soluções Darede -->
+        <div class="slide">
+            <div class="slide-content">
+                <h2 class="fade-in-up">Arsenal de Soluções Darede em AWS</h2>
+                <div class="aws-icons">
+                    <div class="aws-icon fade-in-up delay-1">Amazon Bedrock</div>
+                    <div class="aws-icon fade-in-up delay-2">Claude 3</div>
+                    <div class="aws-icon fade-in-up delay-3">SageMaker</div>
+                    <div class="aws-icon fade-in-up delay-4">Personalize</div>
+                    <div class="aws-icon fade-in-up delay-5">Comprehend</div>
+                </div>
+                <div class="solutions-grid">
+                    <div class="solution-card fade-in-up delay-1">
+                        <div class="solution-icon">RAG</div>
+                        <h3>Knowledge Base Inteligente</h3>
+                        <p>Central unificada de conhecimento com acesso instantâneo a todos os dados do ecossistema Befly</p>
+                    </div>
+                    <div class="solution-card fade-in-up delay-2">
+                        <div class="solution-icon">IDP</div>
+                        <h3>Document Processing</h3>
+                        <p>Processamento automático de contratos, vouchers e documentos com 99% de precisão</p>
+                    </div>
+                    <div class="solution-card fade-in-up delay-3">
+                        <div class="solution-icon">AI</div>
+                        <h3>Agentes Autônomos</h3>
+                        <p>Bots inteligentes que executam tarefas complexas sem intervenção humana</p>
+                    </div>
+                </div>
+            </div>
+            <div class="slide-indicator">08 / 10</div>
+        </div>
+
+        <!-- Slide 9: Casos de Uso Befly -->
+        <div class="slide">
+            <div class="slide-content">
+                <h2 class="fade-in-up">Aplicações Práticas para Befly</h2>
+                <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 30px;">
+                    <div class="glass-card fade-in-up delay-1">
+                        <h3>🎯 Concierge Virtual 24/7</h3>
+                        <ul>
+                            <li>Atendimento em múltiplos idiomas</li>
+                            <li>Conhecimento completo do catálogo</li>
+                            <li>Resolução autônoma de 80% dos casos</li>
+                        </ul>
+                        <p style="color: #11713F; margin-top: 15px;"><strong>ROI:</strong> 60% redução de custos</p>
+                    </div>
+                    <div class="glass-card fade-in-up delay-2">
+                        <h3>🚀 Criador de Experiências</h3>
+                        <ul>
+                            <li>Roteiros personalizados por IA</li>
+                            <li>Otimização de budget automática</li>
+                            <li>Sugestões baseadas em preferências</li>
+                        </ul>
+                        <p style="color: #11713F; margin-top: 15px;"><strong>Impacto:</strong> +40% conversão</p>
+                    </div>
+                    <div class="glass-card fade-in-up delay-3">
+                        <h3>📊 Analytics Preditivo</h3>
+                        <ul>
+                            <li>Previsão de demanda</li>
+                            <li>Pricing dinâmico inteligente</li>
+                            <li>Identificação de tendências</li>
+                        </ul>
+                        <p style="color: #11713F; margin-top: 15px;"><strong>Resultado:</strong> +25% revenue</p>
+                    </div>
+                    <div class="glass-card fade-in-up delay-4">
+                        <h3>🔄 Automação Total</h3>
+                        <ul>
+                            <li>Processamento de reservas</li>
+                            <li>Emissão de documentos</li>
+                            <li>Reconciliação financeira</li>
+                        </ul>
+                        <p style="color: #11713F; margin-top: 15px;"><strong>Eficiência:</strong> 10x mais rápido</p>
+                    </div>
+                </div>
+            </div>
+            <div class="slide-indicator">09 / 10</div>
+        </div>
+
+        <!-- Slide 10: Próximos Passos -->
+        <div class="slide">
+            <div class="slide-content">
+                <div class="darede-logo fade-in-up">
+                    <svg viewBox="0 0 200 60" fill="#11713F">
+                        <text x="10" y="40" font-family="Arial, sans-serif" font-size="35" font-weight="bold">DAREDE</text>
+                    </svg>
+                </div>
+                <h2 class="fade-in-up delay-1">Vamos Construir o Futuro Juntos</h2>
+                <div class="evolution-timeline">
+                    <div class="timeline-connector"></div>
+                    <div class="timeline-item">
+                        <div class="timeline-circle">1</div>
+                        <h3>Workshop</h3>
+                        <p>2 semanas<br>Mapeamento de oportunidades</p>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-circle">2</div>
+                        <h3>POC</h3>
+                        <p>4 semanas<br>Prova de conceito</p>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-circle">3</div>
+                        <h3>MVP</h3>
+                        <p>8 semanas<br>Primeira entrega</p>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-circle">4</div>
+                        <h3>Escala</h3>
+                        <p>Contínuo<br>Evolução constante</p>
+                    </div>
+                </div>
+                <div class="glass-card" style="margin-top: 40px; background: rgba(17, 113, 63, 0.2);">
+                    <h3 style="color: #F1A22D; margin-bottom: 25px;">Resultados Esperados</h3>
+                    <div class="impact-grid">
+                        <div class="impact-item">
+                            <span class="impact-number">40%</span>
+                            <span class="impact-label">Redução de custos operacionais</span>
+                        </div>
+                        <div class="impact-item">
+                            <span class="impact-number">60%</span>
+                            <span class="impact-label">Aumento na satisfação do cliente</span>
+                        </div>
+                        <div class="impact-item">
+                            <span class="impact-number">3x</span>
+                            <span class="impact-label">Velocidade de inovação</span>
+                        </div>
+                    </div>
+                </div>
+                <p style="text-align: center; margin-top: 40px; font-size: 1.5rem;" class="fade-in-up delay-5">
+                    <span class="accent">Transformando o turismo</span> com <span class="green-accent">Inteligência Artificial</span>
+                </p>
+            </div>
+            <div class="slide-indicator">10 / 10</div>
+        </div>
+
+        <!-- Navigation -->
+        <div class="navigation">
+            <button class="nav-btn" onclick="previousSlide()">← Anterior</button>
+            <button class="nav-btn" onclick="nextSlide()">Próximo →</button>
+        </div>
+
+        <!-- Navigation Dots -->
+        <div class="nav-dots">
+            <div class="nav-dot active" onclick="goToSlide(0)"></div>
+            <div class="nav-dot" onclick="goToSlide(1)"></div>
+            <div class="nav-dot" onclick="goToSlide(2)"></div>
+            <div class="nav-dot" onclick="goToSlide(3)"></div>
+            <div class="nav-dot" onclick="goToSlide(4)"></div>
+            <div class="nav-dot" onclick="goToSlide(5)"></div>
+            <div class="nav-dot" onclick="goToSlide(6)"></div>
+            <div class="nav-dot" onclick="goToSlide(7)"></div>
+            <div class="nav-dot" onclick="goToSlide(8)"></div>
+            <div class="nav-dot" onclick="goToSlide(9)"></div>
+            <div class="nav-dot" onclick="goToSlide(10)"></div>
+            <div class="nav-dot" onclick="goToSlide(11)"></div>
+        </div>
+    </div>
+
+    <script>
+        // Generate particles
+        function createParticles() {
+            const particlesContainer = document.getElementById('particles');
+            const particleCount = 50;
+            
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 20 + 's';
+                particle.style.animationDuration = (15 + Math.random() * 10) + 's';
+                particlesContainer.appendChild(particle);
+            }
+        }
+
+        createParticles();
+
+        // Slide navigation
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const dots = document.querySelectorAll('.nav-dot');
+        const totalSlides = slides.length;
+        let timelineStep = 0;
+        let actionAnimationStarted = false;
+
+        function showSlide(index) {
+            slides.forEach((slide, i) => {
+                slide.classList.remove('active', 'prev');
+                if (i < index) {
+                    slide.classList.add('prev');
+                }
+            });
+
+            slides[index].classList.add('active');
+
+            dots.forEach((dot, i) => {
+                dot.classList.toggle('active', i === index);
+            });
+
+            currentSlide = index;
+
+            // Reset animations for the current slide
+            const currentSlideElement = slides[index];
+            const animatedElements = currentSlideElement.querySelectorAll('.fade-in-up');
+            animatedElements.forEach((el) => {
+                el.style.animation = 'none';
+                el.offsetHeight; // Trigger reflow
+                el.style.animation = null;
+            });
+
+            // Reset timeline animation for slide 3
+            if (index === 2) {
+                resetTimelineAnimation();
+            } else {
+                timelineStep = 0;
+            }
+
+            // Trigger action animation for slide 7 (index 6)
+            if (index === 6 && !actionAnimationStarted) {
+                startActionAnimation();
+                actionAnimationStarted = true;
+            } else if (index !== 6) {
+                actionAnimationStarted = false;
+            }
+        }
+
+        function startActionAnimation() {
+            // Animate chat messages
+            const customerMsg = document.querySelector('.customer-msg');
+            const agentMsg = document.querySelector('.agent-msg');
+            
+            if (customerMsg) {
+                setTimeout(() => {
+                    customerMsg.style.opacity = '1';
+                }, 500);
+            }
+            
+            if (agentMsg) {
+                setTimeout(() => {
+                    agentMsg.style.opacity = '1';
+                }, 1000);
+            }
+            
+            // Animate action steps
+            const action1 = document.getElementById('action-1');
+            const action2 = document.getElementById('action-2');
+            const action3 = document.getElementById('action-3');
+            const action4 = document.getElementById('action-4');
+            
+            if (action1) {
+                setTimeout(() => {
+                    action1.style.opacity = '1';
+                    action1.style.transform = 'translateX(0)';
+                }, 1500);
+            }
+            
+            if (action2) {
+                setTimeout(() => {
+                    action2.style.opacity = '1';
+                    action2.style.transform = 'translateX(0)';
+                }, 2500);
+            }
+            
+            if (action3) {
+                setTimeout(() => {
+                    action3.style.opacity = '1';
+                    action3.style.transform = 'translateX(0)';
+                }, 3500);
+            }
+            
+            if (action4) {
+                setTimeout(() => {
+                    action4.style.opacity = '1';
+                    action4.style.transform = 'translateX(0)';
+                }, 4500);
+            }
+        }
+
+        function resetTimelineAnimation() {
+            timelineStep = 0;
+            const timelineTitle = document.getElementById('timeline-title');
+            const timelineLine = document.getElementById('timeline-line');
+            const timeline1 = document.getElementById('timeline-1');
+            const timeline2 = document.getElementById('timeline-2');
+            const timeline3 = document.getElementById('timeline-3');
+            const timeline4 = document.getElementById('timeline-4');
+            const timelineFooter = document.getElementById('timeline-footer');
+            
+            if (timelineTitle) {
+                timelineTitle.classList.remove('show');
+            }
+            if (timelineLine) {
+                timelineLine.classList.remove('show');
+            }
+            if (timeline1) {
+                timeline1.classList.remove('show');
+            }
+            if (timeline2) {
+                timeline2.classList.remove('show');
+            }
+            if (timeline3) {
+                timeline3.classList.remove('show');
+            }
+            if (timeline4) {
+                timeline4.classList.remove('show');
+            }
+            if (timelineFooter) {
+                timelineFooter.classList.remove('show');
+            }
+            
+            // Start the first animation after a short delay
+            if (timelineTitle) {
+                setTimeout(() => {
+                    timelineTitle.classList.add('show');
+                }, 500);
+            }
+        }
+
+        function animateTimeline() {
+            if (currentSlide !== 2) return; // Only animate on slide 3
+            
+            timelineStep++;
+            
+            if (timelineStep === 1) {
+                const timelineLine = document.getElementById('timeline-line');
+                if (timelineLine) timelineLine.classList.add('show');
+            } else if (timelineStep === 2) {
+                const timeline1 = document.getElementById('timeline-1');
+                if (timeline1) timeline1.classList.add('show');
+            } else if (timelineStep === 3) {
+                const timeline2 = document.getElementById('timeline-2');
+                if (timeline2) timeline2.classList.add('show');
+            } else if (timelineStep === 4) {
+                const timeline3 = document.getElementById('timeline-3');
+                if (timeline3) timeline3.classList.add('show');
+            } else if (timelineStep === 5) {
+                const timeline4 = document.getElementById('timeline-4');
+                if (timeline4) timeline4.classList.add('show');
+            } else if (timelineStep === 6) {
+                const timelineFooter = document.getElementById('timeline-footer');
+                if (timelineFooter) timelineFooter.classList.add('show');
+            } else if (timelineStep > 6) {
+                // Move to next slide after all animations
+                const next = (currentSlide + 1) % totalSlides;
+                showSlide(next);
+            }
+        }
+
+        function nextSlide() {
+            // For slide 3, check if all animations are complete
+            if (currentSlide === 2) {
+                // Show all timeline elements at once if not shown
+                const timelineTitle = document.getElementById('timeline-title');
+                const timelineLine = document.getElementById('timeline-line');
+                const timeline1 = document.getElementById('timeline-1');
+                const timeline2 = document.getElementById('timeline-2');
+                const timeline3 = document.getElementById('timeline-3');
+                const timeline4 = document.getElementById('timeline-4');
+                const timelineFooter = document.getElementById('timeline-footer');
+                
+                if (timelineTitle && !timelineFooter.classList.contains('show')) {
+                    // Show all elements at once
+                    timelineTitle.classList.add('show');
+                    setTimeout(() => timelineLine.classList.add('show'), 100);
+                    setTimeout(() => timeline1.classList.add('show'), 200);
+                    setTimeout(() => timeline2.classList.add('show'), 400);
+                    setTimeout(() => timeline3.classList.add('show'), 600);
+                    setTimeout(() => timeline4.classList.add('show'), 800);
+                    setTimeout(() => timelineFooter.classList.add('show'), 1000);
+                    timelineStep = 6;
+                    return;
+                }
+            }
+            
+            // Normal slide advancement
+            const next = currentSlide + 1;
+            if (next < totalSlides) {
+                showSlide(next);
+            } else {
+                showSlide(0); // Loop back to first slide
+            }
+        }
+
+        function previousSlide() {
+            // If on slide 3 and timeline is partially shown, reset it
+            if (currentSlide === 2 && timelineStep > 0) {
+                resetTimelineAnimation();
+            } else {
+                const prev = (currentSlide - 1 + totalSlides) % totalSlides;
+                showSlide(prev);
+            }
+        }
+
+        function goToSlide(index) {
+            showSlide(index);
+        }
+
+        // Keyboard navigation
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === ' ') {
+                e.preventDefault();
+                nextSlide();
+            } else if (e.key === 'ArrowLeft') {
+                e.preventDefault();
+                previousSlide();
+            } else if (e.key >= '1' && e.key <= '9') {
+                e.preventDefault();
+                const slideIndex = parseInt(e.key) - 1;
+                if (slideIndex < totalSlides) {
+                    goToSlide(slideIndex);
+                }
+            } else if (e.key === '0') {
+                e.preventDefault();
+                goToSlide(9);
+            } else if (e.key === 'Escape') {
+                if (document.fullscreenElement) {
+                    document.exitFullscreen();
+                }
+            } else if (e.key === 'f' || e.key === 'F') {
+                e.preventDefault();
+                if (!document.fullscreenElement) {
+                    document.documentElement.requestFullscreen();
+                } else {
+                    document.exitFullscreen();
+                }
+            }
+        });
+
+        // Touch/swipe support
+        let startX = 0;
+        let startY = 0;
+        let endX = 0;
+        let endY = 0;
+
+        document.addEventListener('touchstart', (e) => {
+            startX = e.touches[0].clientX;
+            startY = e.touches[0].clientY;
+        });
+
+        document.addEventListener('touchend', (e) => {
+            endX = e.changedTouches[0].clientX;
+            endY = e.changedTouches[0].clientY;
+            handleSwipe();
+        });
+
+        function handleSwipe() {
+            const swipeThreshold = 50;
+            const diffX = startX - endX;
+            const diffY = startY - endY;
+
+            if (Math.abs(diffX) > Math.abs(diffY) && Math.abs(diffX) > swipeThreshold) {
+                if (diffX > 0) {
+                    nextSlide();
+                } else {
+                    previousSlide();
+                }
+            }
+        }
+
+        // Click to advance
+        document.addEventListener('click', (e) => {
+            // Check if click is on navigation elements
+            const isNavElement = e.target.closest('.navigation') || 
+                                e.target.closest('.nav-dots') || 
+                                e.target.closest('.glass-card') ||
+                                e.target.closest('.stat-card') ||
+                                e.target.closest('.solution-card') ||
+                                e.target.closest('.aws-icon') ||
+                                e.target.closest('a');
+            
+            if (!isNavElement) {
+                const rect = document.body.getBoundingClientRect();
+                const clickX = e.clientX - rect.left;
+                const centerX = rect.width / 2;
+                
+                if (clickX > centerX) {
+                    nextSlide();
+                } else {
+                    previousSlide();
+                }
+            }
+        });
+
+        // Initialize
+        showSlide(0);
+
+        // Prevent context menu
+        document.addEventListener('contextmenu', (e) => {
+            e.preventDefault();
+        });
+    </script>
+</body>
+</html>

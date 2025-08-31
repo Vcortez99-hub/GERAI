@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Darede - Gerador de Apresentações HTML</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --green-primary: #11713F;
+            --green-dark: #0D512E;
+            --gray-light: #E7E6E6;
+            --gray-medium: #757070;
+            --gray-dark: #4F4D52;
+            --orange-accent: #F1A22D;
+            --white: #FFFFFF;
+            --black: #000000;
+        }
+
+        @keyframes gradient-shift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        @keyframes pulse-glow {
+            0%, 100% { box-shadow: 0 0 20px rgba(241, 162, 45, 0.5), 0 0 40px rgba(241, 162, 45, 0.3); }
+            50% { box-shadow: 0 0 40px rgba(241, 162, 45, 0.8), 0 0 80px rgba(241, 162, 45, 0.5); }
+        }
+
+        @keyframes float-rotate {
+            0% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-30px) rotate(180deg); }
+            100% { transform: translateY(0px) rotate(360deg); }
+        }
+
+        @keyframes morph {
+            0%, 100% { border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%; }
+            50% { border-radius: 30% 60% 70% 40% / 50% 60% 30% 60%; }
+        }
+
+        @keyframes neon-pulse {
+            0%, 100% { 
+                text-shadow: 
+                    0 0 5px #fff,
+                    0 0 10px #fff,
+                    0 0 20px var(--orange-accent),
+                    0 0 40px var(--orange-accent);
+            }
+            50% { 
+                text-shadow: 
+                    0 0 10px #fff,
+                    0 0 20px #fff,
+                    0 0 30px var(--orange-accent),
+                    0 0 50px var(--orange-accent);
+            }
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: #000;
+            min-height: 100vh;
+            color: var(--white);
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Dynamic Background */
+        .dynamic-bg {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            z-index: -2;
+            background: linear-gradient(-45deg, #000000, #0D512E, #11713F, #0a4a2a, #000000);
+            background-size: 400% 400%;
+            animation: gradient-shift 15s ease infinite;
+        }
+
+        .bg-grid {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            z-index: -1;
+            background-image: 
+                linear-gradient(rgba(17, 113, 63, 0.1) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(17, 113, 63, 0.1) 1px, transparent 1px);
+            background-size: 50px 50px;
+            animation: slide 10s linear infinite;
+        }
+
+        @keyframes slide {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(50px, 50px); }
+        }
+
+        /* Floating Orbs */
+        .orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(40px);
+            opacity: 0.4;
+            animation: float-rotate 20s infinite ease-in-out;
+        }
+
+        .orb1 {
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, var(--orange-accent), transparent);
+            top: -200px;
+            right: -200px;
+            animation-delay: 0s;
+        }
+
+        .orb2 {
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(circle, var(--green-primary), transparent);
+            bottom: -150px;
+            left: -150px;
+            animation-delay: 5s;
+        }
+
+        .orb3 {
+            width: 250px;
+            height: 250px;
+            background: radial-gradient(circle, #00ffff, transparent);
+            top: 50%;
+            left: 50%;
+            animation-delay: 10s;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, rgba(13, 81, 46, 0.2), rgba(0, 0, 0, 0.5));
+            backdrop-filter: blur(20px) saturate(180%);
+            padding: 25px 50px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: relative;
+            z-index: 1000;
+            border-bottom: 1px solid rgba(241, 162, 45, 0.3);
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--orange-accent), transparent);
+            animation: slide-line 3s linear infinite;
+        }
+
+        @keyframes slide-line {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            font-size: 28px;
+            font-weight: 900;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            background: linear-gradient(135deg, var(--white), var(--orange-accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: neon-pulse 2s ease-in-out infinite;
+        }
+
+        .logo-3d {
+            width: 50px;
+            height: 50px;
+            position: relative;
+            transform-style: preserve-3d;
+            animation: rotate-3d 4s linear infinite;
+        }
+
+        @keyframes rotate-3d {
+            0% { transform: rotateY(0deg) rotateX(0deg); }
+            100% { transform: rotateY(360deg) rotateX(360deg); }
+        }
+
+        .logo-3d::before,
+        .logo-3d::after {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+        }
+
+        .logo-3d::before {
+            background: linear-gradient(135deg, var(--orange-accent), var(--green-primary));
+            box-shadow: 0 0 30px rgba(241, 162, 45, 0.5);
+        }
+
+        .logo-3d::after {
+            background: linear-gradient(45deg, transparent 30%, rgba(255, 255, 255, 0.2));
+            transform: translateZ(10px);
+        }
+
+        /* Navigation */
+        .nav {
+            display: flex;
+            gap: 10px;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 5px;
+            border-radius: 50px;
+            backdrop-filter: blur(10px);
+        }
+
+        .nav-item {
+            padding: 12px 25px;
+            background: transparent;
+            border: none;
+            color: var(--white);
+            cursor: pointer;
+            border-radius: 50px;
+            font-weight: 600;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            text-transform: uppercase;
+            font-size: 12px;
+            letter-spacing: 1px;
+        }
+
+        .nav-item::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: var(--orange-accent);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .nav-item:hover::before {
+            width: 100%;
+            height: 100%;
+        }
+
+        .nav-item:hover {
+            color: var(--black);
+            transform: scale(1.05);
+        }
+
+        .nav-item.active {
+            background: linear-gradient(135deg, var(--orange-accent), #ff6b00);
+            color: var(--black);
+            box-shadow: 0 5px 20px rgba(241, 162, 45, 0.4);
+        }
+
+        /* Hero Section */
+        .hero {
+            text-align: center;
+            padding: 100px 20px;
+            position: relative;
+        }
+
+        .hero-title {
+            font-size: clamp(3rem, 8vw, 6rem);
+            font-weight: 900;
+            margin-bottom: 30px;
+            background: linear-gradient(135deg, var(--white), var(--orange-accent), var(--green-primary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-size: 200% 200%;
+            animation: gradient-shift 3s ease infinite;
+            text-transform: uppercase;
+            letter-spacing: 5px;
+        }
+
+        .hero-subtitle {
+            font-size: 1.5rem;
+            color: var(--gray-light);
+            margin-bottom: 50px;
+            opacity: 0.9;
+        }
+
+        /* Container */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 40px;
+            position: relative;
+        }
+
+        /* Content Sections */
+        .content-section {
+            display: none;
+            animation: section-reveal 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        .content-section.active {
+            display: block;
+        }
+
+        @keyframes section-reveal {
+            from {
+                opacity: 0;
+                transform: translateY(50px) scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        /* Futuristic Cards */
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 40px;
+            margin: 80px 0;
+        }
+
+        .card-3d {
+            position: relative;
+            height: 400px;
+            transform-style: preserve-3d;
+            transition: transform 0.6s;
+            cursor: pointer;
+        }
+
+        .card-3d:hover {
+            transform: rotateY(10deg) rotateX(-10deg) scale(1.05);
+        }
+
+        .card-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.05));
+            backdrop-filter: blur(10px);
+            border-radius: 30px;
+            padding: 40px;
+            border: 1px solid rgba(241, 162, 45, 0.3);
+            overflow: hidden;
+        }
+
+        .card-face::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: conic-gradient(from 0deg, transparent, var(--orange-accent), transparent);
+            animation: rotate-3d 4s linear infinite;
+            opacity: 0.1;
+        }
+
+        .card-icon-3d {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, var(--orange-accent), var(--green-primary));
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            margin-bottom: 30px;
+            animation: morph 4s ease-in-out infinite;
+            box-shadow: 0 10px 40px rgba(241, 162, 45, 0.4);
+        }
+
+        .card h3 {
+            font-size: 28px;
+            margin-bottom: 20px;
+            background: linear-gradient(135deg, var(--white), var(--orange-accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .card p {
+            color: var(--gray-light);
+            line-height: 1.8;
+            margin-bottom: 30px;
+        }
+
+        .btn-neon {
+            background: linear-gradient(135deg, var(--orange-accent), #ff6b00);
+            color: var(--black);
+            border: none;
+            padding: 15px 35px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+            animation: pulse-glow 2s infinite;
+        }
+
+        .btn-neon::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: rgba(255, 255, 255, 0.5);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .btn-neon:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .btn-neon:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 20px 40px rgba(241, 162, 45, 0.5);
+        }
+
+        /* Editor Section */
+        .editor-container {
+            background: linear-gradient(135deg, rgba(13, 81, 46, 0.1), rgba(0, 0, 0, 0.5));
+            backdrop-filter: blur(20px) saturate(180%);
+            border-radius: 30px;
+            padding: 50px;
+            margin: 50px 0;
+            border: 1px solid rgba(241, 162, 45, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .editor-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--orange-accent), var(--green-primary), transparent);
+            animation: slide-line 3s linear infinite;
+        }
+
+        .editor-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+        }
+
+        .editor-title {
+            font-size: 36px;
+            font-weight: 900;
+            background: linear-gradient(135deg, var(--white), var(--orange-accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+        }
+
+        .editor-actions {
+            display: flex;
+            gap: 20px;
+        }
+
+        .editor-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+        }
+
+        .editor-panel {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.05), rgba(0, 0, 0, 0.3));
+            border-radius: 20px;
+            padding: 30px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(241, 162, 45, 0.1);
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 10px;
+            color: var(--orange-accent);
+            font-weight: 700;
+            text-transform: uppercase;
+            font-size: 12px;
+            letter-spacing: 1px;
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.5);
+            border: 2px solid rgba(241, 162, 45, 0.2);
+            border-radius: 15px;
+            color: var(--white);
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: var(--orange-accent);
+            box-shadow: 0 0 20px rgba(241, 162, 45, 0.3);
+            background: rgba(0, 0, 0, 0.7);
+        }
+
+        /* Preview with 3D effect */
+        .preview-container {
+            background: linear-gradient(135deg, var(--white), #f0f0f0);
+            border-radius: 20px;
+            padding: 30px;
+            min-height: 450px;
+            color: var(--gray-dark);
+            position: relative;
+            transform-style: preserve-3d;
+            transform: perspective(1000px) rotateY(-5deg);
+            transition: transform 0.3s;
+        }
+
+        .preview-container:hover {
+            transform: perspective(1000px) rotateY(0deg);
+        }
+
+        .preview-slide {
+            text-align: center;
+            padding: 50px;
+        }
+
+        .preview-slide h1 {
+            color: var(--green-primary);
+            margin-bottom: 25px;
+            font-size: 36px;
+            font-weight: 900;
+        }
+
+        /* Template Cards with Hover Effects */
+        .template-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 30px;
+            margin: 50px 0;
+        }
+
+        .template-card {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.1), rgba(0, 0, 0, 0.5));
+            border-radius: 20px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border: 2px solid transparent;
+            position: relative;
+        }
+
+        .template-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, transparent, rgba(241, 162, 45, 0.3));
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .template-card:hover::before {
+            opacity: 1;
+        }
+
+        .template-card:hover {
+            transform: translateY(-10px) scale(1.05) rotateZ(1deg);
+            border-color: var(--orange-accent);
+            box-shadow: 0 20px 40px rgba(241, 162, 45, 0.4);
+        }
+
+        .template-preview {
+            height: 180px;
+            background: linear-gradient(135deg, var(--green-dark), var(--green-primary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 60px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .template-preview::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transform: rotate(45deg);
+            animation: shine 3s infinite;
+        }
+
+        @keyframes shine {
+            0% { transform: translateX(-100%) translateY(-100%) rotate(45deg); }
+            100% { transform: translateX(100%) translateY(100%) rotate(45deg); }
+        }
+
+        .template-info {
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.3);
+        }
+
+        .template-info h4 {
+            margin-bottom: 8px;
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .template-info p {
+            font-size: 13px;
+            color: var(--gray-light);
+            opacity: 0.8;
+        }
+
+        /* History with Timeline */
+        .history-timeline {
+            position: relative;
+            padding: 50px 0;
+        }
+
+        .history-timeline::before {
+            content: '';
+            position: absolute;
+            left: 50px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: linear-gradient(to bottom, var(--orange-accent), var(--green-primary));
+        }
+
+        .history-item {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.05), rgba(0, 0, 0, 0.3));
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+            margin-left: 80px;
+            position: relative;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(241, 162, 45, 0.2);
+            transition: all 0.3s;
+        }
+
+        .history-item::before {
+            content: '';
+            position: absolute;
+            left: -35px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 20px;
+            height: 20px;
+            background: var(--orange-accent);
+            border-radius: 50%;
+            box-shadow: 0 0 20px rgba(241, 162, 45, 0.6);
+        }
+
+        .history-item:hover {
+            transform: translateX(10px);
+            box-shadow: 0 10px 40px rgba(241, 162, 45, 0.3);
+        }
+
+        .history-info h4 {
+            margin-bottom: 10px;
+            font-size: 20px;
+            color: var(--white);
+        }
+
+        .history-info p {
+            font-size: 14px;
+            color: var(--orange-accent);
+            opacity: 0.8;
+        }
+
+        .history-actions {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .icon-btn {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, rgba(241, 162, 45, 0.2), rgba(0, 0, 0, 0.5));
+            border: 1px solid rgba(241, 162, 45, 0.3);
+            color: var(--white);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+            font-size: 18px;
+        }
+
+        .icon-btn:hover {
+            background: var(--orange-accent);
+            color: var(--black);
+            transform: scale(1.1) rotate(360deg);
+            box-shadow: 0 5px 20px rgba(241, 162, 45, 0.5);
+        }
+
+        /* Mega FAB */
+        .fab-container {
+            position: fixed;
+            bottom: 40px;
+            right: 40px;
+            z-index: 1000;
+        }
+
+        .fab {
+            width: 70px;
+            height: 70px;
+            background: linear-gradient(135deg, var(--orange-accent), #ff6b00);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 36px;
+            color: var(--black);
+            cursor: pointer;
+            box-shadow: 0 10px 30px rgba(241, 162, 45, 0.5);
+            transition: all 0.3s;
+            position: relative;
+            animation: pulse-glow 2s infinite;
+        }
+
+        .fab::before {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: inherit;
+            z-index: -1;
+            animation: ping 1.5s infinite;
+        }
+
+        @keyframes ping {
+            0% {
+                transform: scale(1);
+                opacity: 1;
+            }
+            100% {
+                transform: scale(1.5);
+                opacity: 0;
+            }
+        }
+
+        .fab:hover {
+            transform: scale(1.2) rotate(180deg);
+            box-shadow: 0 15px 40px rgba(241, 162, 45, 0.7);
+        }
+
+        /* Particle Effects */
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: var(--orange-accent);
+            border-radius: 50%;
+            animation: particle-float 15s infinite linear;
+        }
+
+        @keyframes particle-float {
+            0% {
+                transform: translateY(100vh) translateX(0);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-100vh) translateX(100px);
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Dynamic Background -->
+    <div class="dynamic-bg"></div>
+    <div class="bg-grid"></div>
+    
+    <!-- Floating Orbs -->
+    <div class="orb orb1"></div>
+    <div class="orb orb2"></div>
+    <div class="orb orb3"></div>
+
+    <!-- Particles -->
+    <div class="particles" id="particles"></div>
+
+    <!-- Header -->
+    <header class="header">
+        <div class="logo">
+            <div class="logo-3d"></div>
+            <span>DAREDE</span>
+        </div>
+        <nav class="nav">
+            <button class="nav-item active" onclick="showSection('home')">Início</button>
+            <button class="nav-item" onclick="showSection('generator')">Criar</button>
+            <button class="nav-item" onclick="showSection('templates')">Templates</button>
+            <button class="nav-item" onclick="showSection('history')">Histórico</button>
+        </nav>
+    </header>
+
+    <!-- Main Container -->
+    <div class="container">
+        <!-- Home Section -->
+        <section id="home" class="content-section active">
+            <div class="hero">
+                <h1 class="hero-title">Presentation Generator</h1>
+                <p class="hero-subtitle">Transforme suas ideias em apresentações impressionantes</p>
+            </div>
+            
+            <div class="cards-grid">
+                <div class="card-3d">
+                    <div class="card-face">
+                        <div class="card-icon-3d">🚀</div>
+                        <h3>Ultra Moderno</h3>
+                        <p>Templates com design futurista e animações impressionantes para destacar suas apresentações.</p>
+                        <button class="btn-neon">COMEÇAR AGORA</button>
+                    </div>
+                </div>
+                
+                <div class="card-3d">
+                    <div class="card-face">
+                        <div class="card-icon-3d">⚡</div>
+                        <h3>Performance Extrema</h3>
+                        <p>Geração instantânea com tecnologia de ponta e otimização máxima para resultados profissionais.</p>
+                        <button class="btn-neon">EXPLORAR</button>
+                    </div>
+                </div>
+                
+                <div class="card-3d">
+                    <div class="card-face">
+                        <div class="card-icon-3d">🎨</div>
+                        <h3>Design Premiado</h3>
+                        <p>Interface reconhecida internacionalmente com elementos visuais de última geração.</p>
+                        <button class="btn-neon">DESCOBRIR</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Generator Section -->
+        <section id="generator" class="content-section">
+            <div class="editor-container">
+                <div class="editor-header">
+                    <h2 class="editor-title">Criar Apresentação</h2>
+                    <div class="editor-actions">
+                        <button class="btn-neon">SALVAR</button>
+                        <button class="btn-neon">PREVIEW</button>
+                        <button class="btn-neon">EXPORTAR</button>
+                    </div>
+                </div>
+                
+                <div class="editor-content">
+                    <div class="editor-panel">
+                        <h3 style="margin-bottom: 25px; text-transform: uppercase; letter-spacing: 2px;">Preview 3D</h3>
+                        <div class="preview-container">
+                            <div class="preview-slide">
+                                <h1 style="font-size: 42px; font-weight: 900; text-transform: uppercase;">FUTURO DIGITAL</h1>
+                                <p style="font-size: 20px; color: var(--orange-accent); margin: 20px 0;">Transformação Cloud AWS</p>
+                                <div style="margin-top: 40px; text-align: left; padding: 0 40px;">
+                                    <p style="font-size: 18px; margin: 15px 0;">• Inovação Disruptiva</p>
+                                    <p style="font-size: 18px; margin: 15px 0;">• Tecnologia de Ponta</p>
+                                    <p style="font-size: 18px; margin: 15px 0;">• Resultados Exponenciais</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                        <h3 style="margin-bottom: 25px; text-transform: uppercase; letter-spacing: 2px;">Configurações</h3>
+                        <div class="form-group">
+                            <label>Título Principal</label>
+                            <input type="text" placeholder="Digite o título impactante..." value="FUTURO DIGITAL">
+                        </div>
+                        <div class="form-group">
+                            <label>Subtítulo</label>
+                            <input type="text" placeholder="Subtítulo poderoso..." value="Transformação Cloud AWS">
+                        </div>
+                        <div class="form-group">
+                            <label>Estilo Visual</label>
+                            <select>
+                                <option>Cyberpunk Neon</option>
+                                <option>Holográfico 3D</option>
+                                <option>Matrix Digital</option>
+                                <option>Quantum Particles</option>
+                                <option>Aurora Boreal</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Quantidade de Slides</label>
+                            <input type="number" min="1" max="50" value="10" placeholder="Número de slides...">
+                        </div>
+                        <div class="form-group">
+                            <label>Conteúdo</label>
+                            <textarea placeholder="Conteúdo do slide...">• Inovação Disruptiva
+• Tecnologia de Ponta
+• Resultados Exponenciais</textarea>
+                        </div>
+                    </div>
+                    
+                    <div class="editor-panel">

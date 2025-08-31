@@ -1,0 +1,2073 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Darede - Gerador de Relatórios HTML</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --green-primary: #11713F;
+            --green-dark: #0D512E;
+            --green-light: #1a8a50;
+            --green-accent: #22c55e;
+            --orange-accent: #F1A22D;
+            --orange-light: #f4b555;
+            --gray-light: #f1f5f9;
+            --gray-medium: #64748b;
+            --gray-dark: #334155;
+            --white: #ffffff;
+            --black: #000000;
+            --shadow: rgba(0, 0, 0, 0.1);
+            
+            /* Dark mode colors */
+             --bg-primary: #0a0a0a;
+             --bg-secondary: #1a1a1a;
+             --bg-tertiary: #2a2a2a;
+            --text-primary: #f8fafc;
+            --text-secondary: #cbd5e1;
+            --text-muted: #64748b;
+            --border-color: #334155;
+            --shadow-dark: rgba(0, 0, 0, 0.3);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-secondary) 100%);
+            min-height: 100vh;
+            color: var(--text-primary);
+            line-height: 1.6;
+        }
+
+        /* Header */
+        .header {
+            background: var(--bg-secondary);
+            box-shadow: 0 2px 20px var(--shadow-dark);
+            padding: 20px 0;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--green-primary);
+            text-decoration: none;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--green-primary), var(--green-light));
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+
+        .nav {
+            display: flex;
+            gap: 8px;
+        }
+
+        .nav-item {
+            padding: 10px 20px;
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+            border-radius: 8px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            text-decoration: none;
+        }
+
+        .nav-item:hover {
+            background: var(--bg-tertiary);
+            color: var(--green-accent);
+        }
+
+        .nav-item.active {
+            background: var(--green-primary);
+            color: white;
+        }
+
+        /* Main Container */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        /* Hero Section */
+        .hero {
+            text-align: center;
+            margin-bottom: 60px;
+        }
+
+        .hero-title {
+            font-size: 3rem;
+            font-weight: 800;
+            color: var(--green-primary);
+            margin-bottom: 16px;
+        }
+
+        .hero-subtitle {
+            font-size: 1.25rem;
+            color: var(--gray-medium);
+            margin-bottom: 32px;
+        }
+
+        /* Content Sections */
+        .content-section {
+            display: none;
+        }
+
+        .content-section.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Cards Grid */
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 24px;
+            margin: 40px 0;
+        }
+
+        .card {
+            background: var(--bg-secondary);
+            border-radius: 16px;
+            padding: 32px;
+            box-shadow: 0 4px 20px var(--shadow-dark);
+            transition: all 0.3s ease;
+            border: 1px solid var(--border-color);
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.4);
+            border-color: var(--green-primary);
+        }
+
+        .card-icon {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, var(--orange-accent), var(--orange-light));
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: white;
+            margin-bottom: 20px;
+        }
+
+        .card h3 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--green-primary);
+            margin-bottom: 12px;
+        }
+
+        .card p {
+            color: var(--text-secondary);
+            margin-bottom: 20px;
+        }
+
+        .btn {
+            background: var(--green-primary);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn:hover {
+            background: var(--green-dark);
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: var(--orange-accent);
+        }
+
+        .btn-secondary:hover {
+            background: #e6921a;
+        }
+
+        /* Editor Section */
+        .editor-container {
+            background: var(--bg-secondary);
+            border-radius: 16px;
+            padding: 40px;
+            box-shadow: 0 4px 20px var(--shadow-dark);
+            margin: 40px 0;
+            border: 1px solid var(--border-color);
+        }
+
+        .editor-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 32px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        .editor-title {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--green-primary);
+        }
+
+        .editor-actions {
+            display: flex;
+            gap: 12px;
+        }
+
+        .editor-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+        }
+
+        .editor-panel {
+            background: var(--bg-tertiary);
+            border-radius: 12px;
+            padding: 24px;
+            border: 1px solid var(--border-color);
+        }
+
+        /* Dashboard Styles */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 24px;
+            margin-top: 24px;
+        }
+
+        .dashboard-card {
+            background: var(--bg-tertiary);
+            border-radius: 16px;
+            padding: 24px;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 4px 12px var(--shadow-dark);
+            transition: all 0.3s ease;
+        }
+
+        .dashboard-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px var(--shadow-dark);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .card-header h3 {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin: 0;
+        }
+
+        .card-icon {
+            font-size: 1.5rem;
+            opacity: 0.7;
+        }
+
+        .card-content {
+            text-align: center;
+        }
+
+        .metric-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--green-primary);
+            margin-bottom: 8px;
+        }
+
+        .metric-label {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            margin-bottom: 12px;
+        }
+
+        .metric-trend {
+            font-size: 0.85rem;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-weight: 500;
+        }
+
+        .metric-trend.positive {
+            background: rgba(34, 197, 94, 0.1);
+            color: var(--green-accent);
+        }
+
+        .metric-trend.negative {
+            background: rgba(239, 68, 68, 0.1);
+            color: #ef4444;
+        }
+
+        .template-list {
+            text-align: left;
+        }
+
+        .template-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .template-item:last-child {
+            border-bottom: none;
+        }
+
+        .template-name {
+            font-size: 0.9rem;
+            color: var(--text-primary);
+        }
+
+        .template-count {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            background: var(--bg-secondary);
+            padding: 2px 8px;
+            border-radius: 8px;
+        }
+
+        .chart-card {
+            grid-column: span 2;
+        }
+
+        @media (max-width: 768px) {
+            .chart-card {
+                grid-column: span 1;
+            }
+            
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--green-primary);
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 12px 16px;
+            background: var(--bg-primary);
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: var(--green-primary);
+            box-shadow: 0 0 0 3px rgba(17, 113, 63, 0.2);
+        }
+
+        .form-group textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        /* Questions Container */
+        .questions-container {
+            background: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 16px;
+        }
+
+        .question-item {
+            margin-bottom: 16px;
+        }
+
+        .question-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .question-item label {
+            color: var(--text-primary);
+            font-weight: 500;
+            margin-bottom: 6px;
+        }
+
+        .question-item input {
+            margin-bottom: 0;
+        }
+
+        /* Template Info Box */
+        .template-info-box {
+            background: linear-gradient(135deg, var(--green-primary), var(--green-accent));
+            color: white;
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin-bottom: 0;
+        }
+
+        .template-info-box small {
+            display: block;
+            margin-top: 4px;
+            opacity: 0.9;
+            font-size: 12px;
+        }
+
+        /* File Upload Area */
+        .file-upload-area {
+            border: 2px dashed var(--border-color);
+            border-radius: 12px;
+            padding: 40px 20px;
+            text-align: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            background: var(--bg-primary);
+        }
+
+        .file-upload-area:hover {
+            border-color: var(--green-primary);
+            background: var(--bg-secondary);
+        }
+
+        .upload-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .upload-icon {
+            font-size: 48px;
+            opacity: 0.6;
+        }
+
+        .upload-text {
+            color: var(--text-primary);
+        }
+
+        .upload-text strong {
+            color: var(--green-primary);
+        }
+
+        .upload-text small {
+            color: var(--gray-medium);
+            font-size: 12px;
+        }
+
+        /* Uploaded File Info */
+        .file-info-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: var(--bg-secondary);
+            padding: 12px 16px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            margin-top: 12px;
+        }
+
+        .file-icon {
+            font-size: 20px;
+        }
+
+        .remove-file-btn {
+            background: var(--red-accent, #e74c3c);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            cursor: pointer;
+            font-size: 12px;
+            margin-left: auto;
+            transition: all 0.3s ease;
+        }
+
+        .remove-file-btn:hover {
+            background: var(--red-dark, #c0392b);
+        }
+
+        /* File Upload */
+        .file-upload {
+            border: 2px dashed var(--border-color);
+            border-radius: 12px;
+            padding: 40px 20px;
+            text-align: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            background: var(--bg-primary);
+        }
+
+        .file-upload:hover {
+            border-color: var(--green-primary);
+            background: rgba(17, 113, 63, 0.1);
+        }
+
+        .file-upload.dragover {
+            border-color: var(--green-accent);
+            background: rgba(34, 197, 94, 0.1);
+        }
+
+        .upload-icon {
+            font-size: 48px;
+            color: var(--text-secondary);
+            margin-bottom: 16px;
+        }
+
+        .upload-text {
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+        }
+
+        .upload-hint {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        /* Preview */
+        .preview-container {
+            background: var(--bg-primary);
+            border-radius: 12px;
+            padding: 24px;
+            min-height: 400px;
+            border: 2px solid var(--border-color);
+        }
+
+        .preview-header {
+            display: flex;
+            justify-content: between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .preview-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--green-accent);
+        }
+
+        .preview-content {
+            color: var(--text-primary);
+        }
+
+        /* Status Messages */
+        .status-message {
+            padding: 16px 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+            font-weight: 500;
+        }
+
+        .status-success {
+            background: rgba(34, 197, 94, 0.2);
+            color: #22c55e;
+            border: 1px solid rgba(34, 197, 94, 0.3);
+        }
+
+        .status-error {
+            background: rgba(239, 68, 68, 0.2);
+            color: #ef4444;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+
+        .status-info {
+            background: rgba(59, 130, 246, 0.2);
+            color: #3b82f6;
+            border: 1px solid rgba(59, 130, 246, 0.3);
+        }
+
+        /* Loading */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid var(--green-primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                gap: 20px;
+            }
+
+            .nav {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+
+            .hero-title {
+                font-size: 2rem;
+            }
+
+            .editor-content {
+                grid-template-columns: 1fr;
+            }
+
+            .cards-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <a href="#" class="logo">
+                <img src="https://lps-geral.s3.us-east-1.amazonaws.com/agente-ia-empresas/assets/logo-darede-white.png" alt="Darede" style="height: 40px; width: auto;">
+            </a>
+            <nav class="nav">
+                <button class="nav-item active" onclick="showSection('upload-section')">Gerar Apresentação</button>
+                <button class="nav-item" onclick="showSection('dashboard-section')">Dashboard</button>
+                <button class="nav-item" onclick="showSection('templates-section')">Templates</button>
+                <button class="nav-item" onclick="showSection('history-section')">Histórico</button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <div class="container">
+        <!-- Hero Section -->
+        <div class="hero">
+            <h1 class="hero-title">Gerador de Relatórios HTML</h1>
+            <p class="hero-subtitle">Transforme seus dados em relatórios profissionais com IA</p>
+        </div>
+
+        <!-- Upload Section -->
+        <div id="upload-section" class="content-section active">
+
+
+            <div class="editor-container">
+                <div class="editor-header">
+                    <h2 class="editor-title">Upload de Dados</h2>
+                    <div class="editor-actions">
+                        <button class="btn btn-secondary" onclick="clearForm()">Limpar</button>
+                        <button class="btn" onclick="generateReport()" id="generate-btn">Gerar Relatório</button>
+                    </div>
+                </div>
+
+                <div class="editor-content">
+                    <div class="editor-panel">
+                        <!-- Seletor de Especialista -->
+                        <div class="form-group">
+                            <label for="specialist-type">Tipo de Especialista</label>
+                            <select id="specialist-type" name="specialist-type" onchange="loadSpecialistPrompts()">
+                                <option value="">Selecione uma especialidade...</option>
+                                <option value="comercial">Comercial</option>
+                                <option value="sustentacao_projetos">Sustentação/Projetos</option>
+                                <option value="produtos">Produtos</option>
+                                <option value="arquitetura">Arquitetura</option>
+                            </select>
+                        </div>
+
+                        <!-- Seletor de Template Darede -->
+                        <div class="form-group">
+                            <label for="template-selector">Template Darede</label>
+                            <select id="template-selector" name="template-selector" onchange="updateSelectedTemplate()">
+                                <option value="">Carregando templates...</option>
+                            </select>
+                            <div class="template-preview" id="template-preview" style="display: none;">
+                                <small class="template-description" id="template-description"></small>
+                            </div>
+                        </div>
+
+                        <!-- Seletor de Prompt Específico -->
+                        <div class="form-group" id="prompt-selector-group" style="display: none;">
+                            <label for="prompt-selector">Prompt Específico</label>
+                            <select id="prompt-selector" name="prompt-selector" onchange="loadSpecificPrompt()">
+                                <option value="">Selecione um prompt específico...</option>
+                            </select>
+                        </div>
+
+                        <!-- Perguntas Guia para Apresentação -->
+                        <div class="form-group" id="guide-questions" style="display: none;">
+                            <label>Perguntas Guia para sua Apresentação</label>
+                            <div class="questions-container">
+                                <div class="question-item">
+                                    <label for="question1">1. Qual é o objetivo principal desta apresentação?</label>
+                                    <input type="text" id="question1" name="question1" placeholder="Ex: Apresentar resultados do trimestre, propor nova estratégia..." onchange="updatePromptWithAnswers()">
+                                </div>
+                                <div class="question-item">
+                                    <label for="question2">2. Quem é o público-alvo?</label>
+                                    <input type="text" id="question2" name="question2" placeholder="Ex: Diretoria, equipe técnica, clientes..." onchange="updatePromptWithAnswers()">
+                                </div>
+                                <div class="question-item">
+                                    <label for="question3">3. Quais são os principais dados/informações a destacar?</label>
+                                    <input type="text" id="question3" name="question3" placeholder="Ex: KPIs, métricas, resultados específicos..." onchange="updatePromptWithAnswers()">
+                                </div>
+                                <div class="question-item">
+                                    <label for="question4">4. Qual ação você espera do público após a apresentação?</label>
+                                    <input type="text" id="question4" name="question4" placeholder="Ex: Aprovação de orçamento, implementação de processo..." onchange="updatePromptWithAnswers()">
+                                </div>
+                                <div class="question-item">
+                                    <label for="question5">5. Há algum contexto específico ou prazo importante?</label>
+                                    <input type="text" id="question5" name="question5" placeholder="Ex: Reunião mensal, apresentação para investidores..." onchange="updatePromptWithAnswers()">
+                                </div>
+                                <div class="question-item">
+                                    <label for="question6">6. Detalhe sua solicitação específica:</label>
+                                    <input type="text" id="question6" name="question6" placeholder="Ex: Incluir análise comparativa, focar em tendências, destacar problemas específicos..." onchange="updatePromptWithAnswers()">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Template Selecionado -->
+                        <div class="form-group" id="selected-template-info" style="display: none;">
+                            <div class="template-info-box">
+                                <strong>📋 Template Selecionado:</strong> <span id="selected-template-name">Nenhum</span>
+                                <small id="selected-template-desc"></small>
+                            </div>
+                        </div>
+
+                        <!-- Upload de Arquivos -->
+                        <div class="form-group">
+                            <label for="file-upload">Upload de Arquivo (Opcional)</label>
+                            <div class="file-upload-area" onclick="document.getElementById('file-upload').click()">
+                                <input type="file" id="file-upload" name="file-upload" accept=".xlsx,.xls,.docx,.doc,.pdf,.pptx,.ppt" style="display: none;" onchange="handleFileUpload(event)">
+                                <div class="upload-content">
+                                    <div class="upload-icon">📁</div>
+                                    <div class="upload-text">
+                                        <strong>Clique para fazer upload</strong><br>
+                                        <small>Suporta: Excel, Word, PDF, PowerPoint</small>
+                                    </div>
+                                </div>
+                            </div>
+                            <div id="uploaded-file-info" style="display: none;">
+                                <div class="file-info-item">
+                                    <span class="file-icon">📄</span>
+                                    <span id="uploaded-file-name"></span>
+                                    <button type="button" class="remove-file-btn" onclick="removeUploadedFile()">✕</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="prompt">Prompt Personalizado</label>
+                            <textarea id="prompt" name="prompt" placeholder="Este prompt é gerado automaticamente com base nas suas escolhas e respostas..." readonly style="background-color: #f5f5f5; color: #666; cursor: not-allowed;"></textarea>
+                        </div>
+
+                        <div id="file-info" style="display: none;">
+                            <div class="status-message status-info">
+                                <strong>Arquivo selecionado:</strong> <span id="file-name"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="editor-panel">
+                        <div class="preview-container">
+                            <div class="preview-header">
+                                <div class="preview-title">Preview do Relatório</div>
+                            </div>
+                            <div class="preview-content" id="preview-content">
+                                <p style="text-align: center; color: #6c757d; margin-top: 100px;">
+                                    Selecione uma especialidade e faça upload dos dados para visualizar o preview
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dashboard Section -->
+        <div id="dashboard-section" class="content-section">
+            <div class="editor-container">
+                <div class="editor-header">
+                    <h2 class="editor-title">📊 Dashboard de Utilização</h2>
+                    <div class="editor-actions">
+                        <button class="btn btn-primary" onclick="refreshDashboard()">🔄 Atualizar</button>
+                    </div>
+                </div>
+                <div class="dashboard-grid">
+                    <div class="dashboard-card">
+                        <div class="card-header">
+                            <h3>📈 Relatórios Gerados</h3>
+                            <span class="card-icon">📊</span>
+                        </div>
+                        <div class="card-content">
+                            <div class="metric-value" id="total-reports">-</div>
+                            <div class="metric-label">Total de relatórios</div>
+                            <div class="metric-trend" id="reports-trend">-</div>
+                        </div>
+                    </div>
+
+                    <div class="dashboard-card">
+                        <div class="card-header">
+                            <h3>💰 Tokens Utilizados</h3>
+                            <span class="card-icon">🔥</span>
+                        </div>
+                        <div class="card-content">
+                            <div class="metric-value" id="total-tokens">-</div>
+                            <div class="metric-label">Tokens consumidos</div>
+                            <div class="metric-trend" id="tokens-trend">-</div>
+                        </div>
+                    </div>
+
+                    <div class="dashboard-card">
+                        <div class="card-header">
+                            <h3>⏱️ Tempo Médio</h3>
+                            <span class="card-icon">⚡</span>
+                        </div>
+                        <div class="card-content">
+                            <div class="metric-value" id="avg-time">-</div>
+                            <div class="metric-label">Tempo de processamento</div>
+                            <div class="metric-trend" id="time-trend">-</div>
+                        </div>
+                    </div>
+
+                    <div class="dashboard-card">
+                        <div class="card-header">
+                            <h3>📁 Templates Mais Usados</h3>
+                            <span class="card-icon">🎨</span>
+                        </div>
+                        <div class="card-content">
+                            <div id="popular-templates" class="template-list">
+                                <!-- Templates populares serão carregados aqui -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="dashboard-card chart-card">
+                        <div class="card-header">
+                            <h3>📊 Uso por Especialidade</h3>
+                            <span class="card-icon">📈</span>
+                        </div>
+                        <div class="card-content">
+                            <canvas id="specialty-chart" width="400" height="200"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="dashboard-card chart-card">
+                        <div class="card-header">
+                            <h3>📅 Relatórios por Dia</h3>
+                            <span class="card-icon">📆</span>
+                        </div>
+                        <div class="card-content">
+                            <canvas id="daily-chart" width="400" height="200"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Templates Section -->
+        <div id="templates-section" class="content-section">
+            <div class="editor-container">
+                <div class="editor-header">
+                    <h2 class="editor-title">Templates de Relatórios</h2>
+                    <p style="color: var(--text-secondary);">Escolha um template pré-configurado para acelerar a criação</p>
+                </div>
+                
+
+                
+                <!-- Templates HTML Pré-existentes -->
+                <div>
+                    <h3 style="color: var(--text-primary); margin-bottom: 15px; font-size: 1.2rem;">Templates HTML Profissionais</h3>
+                    <p style="color: var(--text-secondary); margin-bottom: 20px; font-size: 0.9rem;">Templates com estrutura preservada - apenas o conteúdo será modificado</p>
+                    <div id="html-templates-grid" class="cards-grid">
+                        <div style="text-align: center; padding: 40px; color: var(--text-secondary); grid-column: 1 / -1;">
+                            <div class="loading"></div>
+                            <p style="margin-top: 10px;">Carregando templates...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- History Section -->
+        <div id="history-section" class="content-section">
+            <div class="editor-container">
+                <div class="editor-header">
+                    <h2 class="editor-title">Histórico de Relatórios</h2>
+                    <div class="editor-actions">
+                        <button class="btn btn-secondary" onclick="clearHistory()">Limpar Histórico</button>
+                    </div>
+                </div>
+                <div id="history-content" class="editor-panel">
+                    <div style="text-align: center; padding: 40px; color: var(--text-secondary);">
+                        <h3>Nenhum relatório encontrado</h3>
+                        <p>Os relatórios gerados aparecerão aqui...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Template-based report generation - no file upload needed
+
+        // Navigation
+        function showSection(sectionName) {
+            // Hide all sections
+            document.querySelectorAll('.content-section').forEach(section => {
+                section.classList.remove('active');
+            });
+
+            // Remove active class from nav items
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+            });
+
+            // Show selected section
+            const targetSection = document.getElementById(sectionName);
+            if (targetSection) {
+                targetSection.classList.add('active');
+            }
+
+            // Add active class to corresponding nav item
+            const navItem = document.querySelector(`[onclick="showSection('${sectionName}')"]`);
+            if (navItem) {
+                navItem.classList.add('active');
+            }
+
+            // Load data based on selected section
+            if (sectionName === 'dashboard-section') {
+                loadDashboardData();
+            } else if (sectionName === 'history-section') {
+                loadHistory();
+            } else if (sectionName === 'templates-section') {
+                loadDaredeTemplates();
+            }
+        }
+
+        // Template selection handling
+        // Functions for template selection are handled in selectHtmlTemplate and previewTemplate
+
+        // Update preview
+        function updatePreview() {
+            const previewContent = document.getElementById('preview-content');
+            
+            previewContent.innerHTML = `
+                <h3 style="color: var(--green-primary); margin-bottom: 16px;">Relatório Baseado em Template</h3>
+                <div style="margin-top: 20px; padding: 16px; background: #f8f9fa; border-radius: 8px;">
+                    <p style="margin: 0; color: var(--gray-medium);">O relatório será gerado baseado no template selecionado e no seu prompt personalizado, incluindo gráficos interativos e insights baseados em IA.</p>
+                    <p style="margin: 10px 0 0 0; color: var(--gray-medium);"><strong>Dica:</strong> Selecione um template na aba "Templates" para personalizar o layout do seu relatório.</p>
+                </div>
+            `;
+        }
+
+
+
+        // Generate report
+        async function generateReport() {
+            const prompt = document.getElementById('prompt').value;
+            if (!prompt.trim()) {
+                showMessage('Por favor, insira um prompt descrevendo o tipo de relatório que deseja gerar.', 'error');
+                return;
+            }
+
+            const generateBtn = document.getElementById('generate-btn');
+            const originalText = generateBtn.textContent;
+            
+            // Disable all buttons and form elements during generation
+            const allButtons = document.querySelectorAll('button');
+            const allInputs = document.querySelectorAll('input, textarea, select');
+            
+            allButtons.forEach(btn => {
+                btn.disabled = true;
+                btn.style.opacity = '0.5';
+                btn.style.cursor = 'not-allowed';
+            });
+            
+            allInputs.forEach(input => {
+                input.disabled = true;
+                input.style.opacity = '0.5';
+            });
+            
+            // Show loading state with progress
+            generateBtn.innerHTML = '<span class="loading"></span> Gerando...';
+            generateBtn.disabled = true;
+            
+            // Add progress bar
+            const progressDiv = document.createElement('div');
+            progressDiv.id = 'generation-progress';
+            progressDiv.style.cssText = `
+                margin-top: 15px;
+                padding: 20px;
+                background: linear-gradient(135deg, rgba(17, 113, 63, 0.1), rgba(241, 162, 45, 0.1));
+                border-radius: 12px;
+                border-left: 4px solid var(--green-primary);
+                box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            `;
+            progressDiv.innerHTML = `
+                <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 15px;">
+                    <span class="loading" style="width: 20px; height: 20px;"></span>
+                    <span id="progress-text" style="font-weight: 600; color: var(--green-primary);">Iniciando geração...</span>
+                    <span id="progress-percentage" style="margin-left: auto; font-weight: bold; color: var(--green-primary);">0%</span>
+                </div>
+                <div style="background: rgba(255,255,255,0.3); border-radius: 10px; height: 8px; overflow: hidden; margin-bottom: 10px;">
+                    <div id="progress-bar" style="background: linear-gradient(90deg, var(--green-primary), var(--yellow-primary)); height: 100%; width: 0%; transition: width 0.3s ease; border-radius: 10px;"></div>
+                </div>
+                <div style="font-size: 0.9em; color: var(--gray-medium);">
+                    <span id="progress-detail">Preparando dados para processamento...</span>
+                </div>
+            `;
+            generateBtn.parentNode.insertBefore(progressDiv, generateBtn.nextSibling);
+            
+            // Simulate progress updates
+            const updateProgress = (percentage, text, detail) => {
+                document.getElementById('progress-bar').style.width = percentage + '%';
+                document.getElementById('progress-percentage').textContent = percentage + '%';
+                document.getElementById('progress-text').textContent = text;
+                document.getElementById('progress-detail').textContent = detail;
+            };
+            
+            // Progress simulation
+            setTimeout(() => updateProgress(15, 'Analisando prompt...', 'Processando requisitos e contexto'), 500);
+            setTimeout(() => updateProgress(30, 'Preparando dados...', 'Organizando informações para processamento'), 1000);
+            setTimeout(() => updateProgress(45, 'Gerando conteúdo...', 'IA criando o relatório personalizado'), 2000);
+            setTimeout(() => updateProgress(65, 'Aplicando template...', 'Formatando layout e estilos visuais'), 4000);
+            setTimeout(() => updateProgress(80, 'Otimizando resultado...', 'Finalizando formatação e estrutura'), 6000);
+            setTimeout(() => updateProgress(95, 'Quase pronto...', 'Últimos ajustes e validações'), 8000);
+
+            try {
+                const specialistType = document.getElementById('specialist-type').value;
+                const formData = new FormData();
+                formData.append('prompt', prompt);
+                formData.append('specialty', specialistType || 'geral');
+                
+                // Add Darede template if selected
+                if (window.selectedDaredeTemplate) {
+                    formData.append('template_filename', window.selectedDaredeTemplate.filename);
+                    console.log('Usando template Darede:', window.selectedDaredeTemplate.filename);
+                }
+                
+                // Add HTML template if selected (legacy support)
+                if (window.selectedHtmlTemplate) {
+                    formData.append('html_template', window.selectedHtmlTemplate.content);
+                    formData.append('template_filename', window.selectedHtmlTemplate.filename);
+                }
+
+                const response = await fetch('http://localhost:8000/generate-html', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                if (response.ok) {
+                    console.log('Resposta recebida com sucesso');
+                    const result = await response.json();
+                    console.log('JSON parseado:', result);
+                    
+                    // Verificar se o HTML foi gerado
+                    if (!result.html || result.html.trim() === '') {
+                        throw new Error('HTML vazio ou não gerado');
+                    }
+                    
+                    // Display token usage information
+                    let tokenInfo = '';
+                    if (result.tokens) {
+                        tokenInfo = `<br><strong>Tokens:</strong> Input: ${result.tokens.prompt_tokens || 0}, Output: ${result.tokens.completion_tokens || 0}, Total: ${result.tokens.total_tokens || 0}`;
+                    }
+                    
+                    // Try to open the generated HTML in a new window
+                    try {
+                        const newWindow = window.open('', '_blank');
+                        if (newWindow) {
+                            newWindow.document.write(result.html);
+                            newWindow.document.close();
+                        } else {
+                            // Fallback: Create download if popup blocked
+                            console.warn('Pop-up bloqueado, iniciando download automático');
+                            downloadHTML(result.html, `relatorio-${Date.now()}.html`);
+                            showMessage('Pop-up bloqueado! Arquivo baixado automaticamente.', 'warning');
+                        }
+                    } catch (error) {
+                        console.error('Erro ao abrir nova janela:', error);
+                        // Fallback: Force download
+                        downloadHTML(result.html, `relatorio-${Date.now()}.html`);
+                        showMessage('Erro na visualização! Arquivo baixado automaticamente.', 'warning');
+                    }
+                    
+                    // Create action buttons
+                    const generateBtnContainer = generateBtn.parentElement;
+                    
+                    // Remove existing buttons
+                    generateBtnContainer.querySelectorAll('.action-btn').forEach(btn => btn.remove());
+                    
+                    // Create download button
+                    const downloadBtn = document.createElement('button');
+                    downloadBtn.textContent = 'Baixar HTML';
+                    downloadBtn.className = 'btn btn-secondary action-btn';
+                    downloadBtn.style.marginLeft = '10px';
+                    downloadBtn.onclick = () => downloadHTML(result.html, `relatorio-${Date.now()}.html`);
+                    
+                    // Create view button (always works)
+                    const viewBtn = document.createElement('button');
+                    viewBtn.textContent = 'Visualizar';
+                    viewBtn.className = 'btn action-btn';
+                    viewBtn.style.marginLeft = '10px';
+                    viewBtn.onclick = () => {
+                        const blob = new Blob([result.html], { type: 'text/html' });
+                        const url = URL.createObjectURL(blob);
+                        window.open(url, '_blank');
+                        setTimeout(() => URL.revokeObjectURL(url), 1000);
+                    };
+                    
+                    // Add buttons
+                    generateBtnContainer.appendChild(viewBtn);
+                    generateBtnContainer.appendChild(downloadBtn);
+                    
+                    showMessage(`Relatório gerado com sucesso!${tokenInfo}`, 'success');
+                    
+                    // Save to history with complete information
+                    const templateName = window.selectedHtmlTemplate ? window.selectedHtmlTemplate.filename : 'Template Padrão';
+                    saveToHistory(
+                        `Relatório - ${templateName}`, 
+                        result.html, 
+                        prompt, 
+                        result.tokens, 
+                        result.processing_time, 
+                        result.specialty, 
+                        result.generation_date
+                    );
+                } else {
+                    const error = await response.json();
+                    showMessage(`Erro: ${error.detail || error.error || 'Falha ao gerar relatório'}`, 'error');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showMessage('Erro de conexão. Verifique se o servidor está rodando na porta 8000.', 'error');
+            } finally {
+                // Complete progress bar
+                setTimeout(() => {
+                    if (document.getElementById('progress-bar')) {
+                        const updateProgress = (percentage, text, detail) => {
+                            document.getElementById('progress-bar').style.width = percentage + '%';
+                            document.getElementById('progress-percentage').textContent = percentage + '%';
+                            document.getElementById('progress-text').textContent = text;
+                            document.getElementById('progress-detail').textContent = detail;
+                        };
+                        updateProgress(100, 'Concluído!', 'Relatório gerado com sucesso');
+                    }
+                }, 500);
+                
+                // Re-enable all buttons and form elements
+                setTimeout(() => {
+                    allButtons.forEach(btn => {
+                        btn.disabled = false;
+                        btn.style.opacity = '1';
+                        btn.style.cursor = 'pointer';
+                    });
+                    
+                    allInputs.forEach(input => {
+                        input.disabled = false;
+                        input.style.opacity = '1';
+                    });
+                    
+                    // Reset generate button
+                    generateBtn.textContent = originalText;
+                    generateBtn.disabled = false;
+                    
+                    // Remove progress indicator after a delay
+                    setTimeout(() => {
+                        const progressDiv = document.getElementById('generation-progress');
+                        if (progressDiv) {
+                            progressDiv.remove();
+                        }
+                    }, 2000);
+                }, 1000);
+            }
+        }
+
+        // Clear form
+        function clearForm() {
+            document.getElementById('prompt').value = '';
+            document.getElementById('specialist-type').value = '';
+            document.getElementById('prompt-selector').value = '';
+            document.getElementById('prompt-selector-group').style.display = 'none';
+            window.selectedHtmlTemplate = null;
+            updatePreview();
+            
+            // Remove any status messages
+            document.querySelectorAll('.status-message').forEach(msg => {
+                msg.remove();
+            });
+            
+            showMessage('Formulário limpo. Selecione uma especialidade e template para começar.', 'info');
+        }
+
+
+            
+
+        // Show status messages
+        function showMessage(message, type) {
+            // Remove existing messages
+            document.querySelectorAll('.status-message:not(#file-info)').forEach(msg => msg.remove());
+            
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `status-message status-${type}`;
+            messageDiv.textContent = message;
+            
+            const container = document.querySelector('.editor-container');
+            container.insertBefore(messageDiv, container.firstChild);
+            
+            // Auto remove after 5 seconds
+            setTimeout(() => {
+                messageDiv.remove();
+            }, 5000);
+        }
+
+        // Show status messages (alias for showMessage)
+        function showStatus(message, type) {
+            showMessage(message, type);
+        }
+
+        // Download HTML file
+        function downloadHTML(content, filename) {
+            const blob = new Blob([content], { type: 'text/html' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showMessage('Arquivo HTML baixado com sucesso!', 'success');
+        }
+
+        // Save to history
+        async function saveToHistory(filename, content, prompt, tokens = null, processing_time = null, specialty = null, generation_date = null) {
+            try {
+                const historyItem = {
+                    filename: filename || 'relatorio.html',
+                    content: content || '',
+                    prompt: prompt || '',
+                    tokens: tokens,
+                    processing_time: processing_time,
+                    specialty: specialty || 'Geral',
+                    generation_date: generation_date || new Date().toISOString()
+                };
+                
+                // For localStorage, keep the old format for backward compatibility
+                const localHistoryItem = {
+                    title: filename || 'Relatório',
+                    specialty: specialty || 'Geral',
+                    prompt: prompt || '',
+                    generated_at: generation_date || new Date().toISOString(),
+                    html_content: content || '',
+                    tokens: tokens,
+                    processing_time: processing_time
+                };
+
+                // Save to localStorage as fallback
+                const localHistory = JSON.parse(localStorage.getItem('reportHistory') || '[]');
+                localHistory.push(localHistoryItem);
+                localStorage.setItem('reportHistory', JSON.stringify(localHistory));
+
+                // Save to server (primary storage)
+                const response = await fetch('http://localhost:8000/save-history', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(historyItem)
+                });
+                
+                if (response.ok) {
+                    console.log('Relatório salvo no histórico do servidor');
+                } else {
+                    console.log('Erro ao salvar no servidor, mantido no localStorage');
+                }
+                loadHistory(); // Refresh history tab
+            } catch (error) {
+                console.error('Erro ao salvar histórico:', error);
+                // Fallback to localStorage only
+                const fallbackHistoryItem = {
+                    title: filename || 'Relatório',
+                    specialty: specialty || 'Geral',
+                    prompt: prompt || '',
+                    generated_at: generation_date || new Date().toISOString(),
+                    html_content: content || '',
+                    tokens: tokens,
+                    processing_time: processing_time
+                };
+                const localHistory = JSON.parse(localStorage.getItem('reportHistory') || '[]');
+                localHistory.push(fallbackHistoryItem);
+                localStorage.setItem('reportHistory', JSON.stringify(localHistory));
+            }
+        }
+
+        // Section navigation (removed unused showTab function)
+
+        // Load history
+        async function loadHistory() {
+            const historyContent = document.getElementById('history-content');
+            
+            try {
+                // Fetch history from backend
+                const response = await fetch('http://localhost:8000/history');
+                const history = await response.json();
+                
+                if (history.length === 0) {
+                    historyContent.innerHTML = `
+                        <div style="text-align: center; padding: 40px; color: var(--text-secondary);">
+                            <h3>Nenhum relatório encontrado</h3>
+                            <p>Os relatórios gerados aparecerão aqui...</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                let historyHTML = '<div class="history-list">';
+                history.forEach((item, index) => {
+                    const date = new Date(item.generation_date).toLocaleString('pt-BR');
+                    const processingTime = item.processing_time ? `${item.processing_time.toFixed(2)}s` : 'N/A';
+                    const tokens = item.tokens || {};
+                    
+                    historyHTML += `
+                        <div class="history-item" style="border: 1px solid var(--border-color); border-radius: 8px; padding: 16px; margin-bottom: 12px; background: var(--bg-secondary);">
+                            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px;">
+                                <h4 style="margin: 0; color: var(--text-primary);">${item.filename}</h4>
+                                <span style="color: var(--text-secondary); font-size: 0.9em;">${date}</span>
+                            </div>
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px;">
+                                <div>
+                                    <p style="margin: 4px 0; color: var(--text-secondary); font-size: 0.9em;"><strong>Especialidade:</strong> ${item.specialty || 'N/A'}</p>
+                                    <p style="margin: 4px 0; color: var(--text-secondary); font-size: 0.9em;"><strong>Tempo:</strong> ${processingTime}</p>
+                                </div>
+                                <div>
+                                    <p style="margin: 4px 0; color: var(--text-secondary); font-size: 0.85em;"><strong>Tokens:</strong></p>
+                                    <p style="margin: 2px 0; color: var(--text-secondary); font-size: 0.8em;">Input: ${formatNumber(tokens.input || 0)} | Output: ${formatNumber(tokens.output || 0)} | Total: ${formatNumber(tokens.total || 0)}</p>
+                                </div>
+                            </div>
+                            <p style="margin: 8px 0; color: var(--text-secondary); max-height: 60px; overflow: hidden; font-size: 0.9em;">${(item.prompt || '').substring(0, 150)}${(item.prompt || '').length > 150 ? '...' : ''}</p>
+                            <div style="margin-top: 12px;">
+                                <button class="btn" onclick="viewHistoryReport('${item.filename}')" style="margin-right: 8px;">Ver Relatório</button>
+                                <button class="btn btn-secondary" onclick="downloadHistoryHTML('${item.filename}')" style="margin-right: 8px;">Baixar HTML</button>
+                            </div>
+                        </div>
+                    `;
+                });
+                historyHTML += '</div>';
+                
+                historyContent.innerHTML = historyHTML;
+                
+            } catch (error) {
+                console.error('Erro ao carregar histórico:', error);
+                historyContent.innerHTML = `
+                    <div style="text-align: center; padding: 40px; color: var(--text-secondary);">
+                        <h3>Erro ao carregar histórico</h3>
+                        <p>Tente novamente mais tarde...</p>
+                    </div>
+                `;
+            }
+        }
+
+        // View report from history (backend)
+        async function viewHistoryReport(filename) {
+            try {
+                const response = await fetch(`http://localhost:8000/download-html/${filename}`);
+                if (response.ok) {
+                    const htmlContent = await response.text();
+                    const newWindow = window.open('', '_blank');
+                    newWindow.document.write(htmlContent);
+                    newWindow.document.close();
+                } else {
+                    showStatus('Relatório não encontrado.', 'error');
+                }
+            } catch (error) {
+                console.error('Erro ao visualizar relatório:', error);
+                showStatus('Erro ao carregar relatório.', 'error');
+            }
+        }
+
+        // Download report HTML from history (backend)
+        async function downloadHistoryHTML(filename) {
+            try {
+                const response = await fetch(`http://localhost:8000/download-html/${filename}`);
+                if (response.ok) {
+                    const htmlContent = await response.text();
+                    downloadHTML(htmlContent, filename);
+                } else {
+                    showStatus('Relatório não encontrado.', 'error');
+                }
+            } catch (error) {
+                console.error('Erro ao baixar relatório:', error);
+                showStatus('Erro ao baixar relatório.', 'error');
+            }
+        }
+
+        // Legacy functions for backward compatibility
+        function viewReport(index) {
+            const localHistory = JSON.parse(localStorage.getItem('reportHistory') || '[]');
+            const reversedIndex = localHistory.length - 1 - index;
+            const report = localHistory[reversedIndex];
+            
+            if (report && report.html_content) {
+                 const newWindow = window.open('', '_blank');
+                 newWindow.document.write(report.html_content);
+                 newWindow.document.close();
+             } else {
+                 showStatus('Conteúdo do relatório não encontrado.', 'error');
+             }
+        }
+
+        function deleteHistoryItem(index) {
+            if (confirm('Tem certeza que deseja excluir este relatório?')) {
+                const localHistory = JSON.parse(localStorage.getItem('reportHistory') || '[]');
+                const reversedIndex = localHistory.length - 1 - index;
+                localHistory.splice(reversedIndex, 1);
+                localStorage.setItem('reportHistory', JSON.stringify(localHistory));
+                 loadHistory();
+                 showStatus('Relatório excluído com sucesso.', 'success');
+            }
+        }
+
+        function downloadReportHTML(index) {
+            const localHistory = JSON.parse(localStorage.getItem('reportHistory') || '[]');
+            const reversedIndex = localHistory.length - 1 - index;
+            const report = localHistory[reversedIndex];
+            
+            if (report && report.html_content) {
+                const filename = `${report.title.replace(/[^a-z0-9]/gi, '_').toLowerCase()}_${new Date(report.generated_at).toISOString().split('T')[0]}.html`;
+                downloadHTML(report.html_content, filename);
+            } else {
+                showStatus('Conteúdo do relatório não encontrado.', 'error');
+            }
+        }
+
+        // Load HTML templates from server
+        async function loadHtmlTemplates() {
+            try {
+                const response = await fetch('http://localhost:8000/templates');
+                const data = await response.json();
+                
+                const templatesGrid = document.getElementById('html-templates-grid');
+                
+                if (data.templates && data.templates.length > 0) {
+                    templatesGrid.innerHTML = data.templates.map(template => `
+                        <div class="card">
+                            <div class="card-icon">🎨</div>
+                            <h3>${template.name}</h3>
+                            <p>${template.description}</p>
+                            <div style="display: flex; gap: 8px; margin-top: 15px;">
+                                <button class="btn btn-secondary" onclick="previewTemplate('${template.filename}')" style="flex: 1;">👁️ Prévia</button>
+                                <button class="btn" onclick="selectHtmlTemplate('${template.filename}')" style="flex: 1;">Usar Template</button>
+                            </div>
+                        </div>
+                    `).join('');
+                } else {
+                    templatesGrid.innerHTML = `
+                        <div style="text-align: center; padding: 40px; color: var(--text-secondary); grid-column: 1 / -1;">
+                            <h3>Nenhum template encontrado</h3>
+                            <p>Adicione arquivos HTML na pasta 'Modelos HTML'</p>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                console.error('Erro ao carregar templates:', error);
+                document.getElementById('html-templates-grid').innerHTML = `
+                    <div style="text-align: center; padding: 40px; color: var(--text-secondary); grid-column: 1 / -1;">
+                        <h3>Erro ao carregar templates</h3>
+                        <p>Verifique se o servidor está funcionando</p>
+                    </div>
+                `;
+            }
+        }
+
+        // Select HTML template
+        async function selectHtmlTemplate(filename) {
+            try {
+                showStatus('Carregando template...', 'info');
+                const response = await fetch(`http://localhost:8000/templates/${filename}`);
+                const data = await response.json();
+                
+                if (data.content) {
+                    // Store the template content for later use
+                    window.selectedHtmlTemplate = {
+                        filename: filename,
+                        content: data.content
+                    };
+                    
+                    // Update template display
+                    const selectedTemplateInfo = document.getElementById('selected-template-info');
+                    const selectedTemplateName = document.getElementById('selected-template-name');
+                    const selectedTemplateDesc = document.getElementById('selected-template-desc');
+                    
+                    if (selectedTemplateName) selectedTemplateName.textContent = filename;
+                    if (selectedTemplateDesc) selectedTemplateDesc.textContent = 'Template HTML aplicado automaticamente na geração';
+                    if (selectedTemplateInfo) selectedTemplateInfo.style.display = 'block';
+                    
+                    // Set a special prompt for HTML template processing
+                    const promptTextarea = document.getElementById('prompt');
+                    const currentPrompt = promptTextarea.value.trim();
+                    
+                    // Check if there's already a specialist prompt loaded
+                    let finalPrompt;
+                    if (currentPrompt && !currentPrompt.includes('USAR TEMPLATE HTML:')) {
+                        // Preserve existing specialist prompt and combine with template
+                        finalPrompt = `USAR TEMPLATE HTML: ${filename}\n\nMantenha a estrutura, estilos e layout do template original. Modifique APENAS o conteúdo das seções, preservando todos os elementos visuais, cores, fontes e animações.\n\n--- PROMPT DO ESPECIALISTA ---\n${currentPrompt}`;
+                    } else {
+                        // No specialist prompt, use only template prompt
+                        finalPrompt = `USAR TEMPLATE HTML: ${filename}\n\nMantenha a estrutura, estilos e layout do template original. Modifique APENAS o conteúdo das seções, preservando todos os elementos visuais, cores, fontes e animações. Adicione novas seções seguindo o mesmo padrão visual se necessário.`;
+                    }
+                    
+                    promptTextarea.value = finalPrompt;
+                    
+                    // Update prompt with any existing answers
+                    updatePromptWithAnswers();
+                    
+                    // Navigate to upload section with visual feedback
+                    setTimeout(() => {
+                        showSection('upload-section');
+                        showStatus(`Template "${filename}" selecionado! Agora insira seu prompt e dados.`, 'success');
+                        
+                        // Scroll to top and highlight prompt field
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                        const promptField = document.getElementById('prompt');
+                        if (promptField) {
+                            promptField.focus();
+                            promptField.style.border = '2px solid #4CAF50';
+                            setTimeout(() => {
+                                promptField.style.border = '';
+                            }, 2000);
+                        }
+                    }, 500);
+                } else {
+                    showStatus('Erro ao carregar o conteúdo do template.', 'error');
+                }
+            } catch (error) {
+                console.error('Erro ao carregar template:', error);
+                showStatus('Erro ao carregar template. Verifique a conexão.', 'error');
+            }
+        }
+
+        // Preview HTML template
+        async function previewTemplate(filename) {
+            try {
+                showStatus('Carregando prévia do template...', 'info');
+                const response = await fetch(`http://localhost:8000/templates/${filename}`);
+                const data = await response.json();
+                
+                if (data.content) {
+                    // Create a blob with the HTML content
+                    const blob = new Blob([data.content], { type: 'text/html' });
+                    const url = URL.createObjectURL(blob);
+                    
+                    // Open in new tab
+                    const newWindow = window.open(url, '_blank');
+                    if (newWindow) {
+                        showStatus(`Prévia do template "${filename}" aberta em nova aba.`, 'success');
+                        // Clean up the URL after a delay
+                        setTimeout(() => {
+                            URL.revokeObjectURL(url);
+                        }, 1000);
+                    } else {
+                        showStatus('Erro: Pop-ups bloqueados. Permita pop-ups para visualizar a prévia.', 'error');
+                    }
+                } else {
+                    showStatus('Erro ao carregar o conteúdo do template.', 'error');
+                }
+            } catch (error) {
+                console.error('Erro ao carregar prévia do template:', error);
+                showStatus('Erro ao carregar prévia. Verifique a conexão.', 'error');
+            }
+        }
+
+        // Specialist prompts functions
+        async function loadSpecialistPrompts() {
+            const specialistType = document.getElementById('specialist-type').value;
+            const promptSelectorGroup = document.getElementById('prompt-selector-group');
+            const promptTextarea = document.getElementById('prompt');
+            const guideQuestions = document.getElementById('guide-questions');
+            const selectedTemplateInfo = document.getElementById('selected-template-info');
+            
+            if (!specialistType) {
+                promptSelectorGroup.style.display = 'none';
+                guideQuestions.style.display = 'none';
+                promptTextarea.value = '';
+                return;
+            }
+            
+            try {
+                showStatus('Carregando prompt completo do especialista...', 'info');
+                const response = await fetch(`http://localhost:8000/specialists/${specialistType}/combined-prompt`);
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    
+                    // Check if there's already a template selected
+                    let finalPrompt = data.prompt;
+                    if (window.selectedHtmlTemplate) {
+                        // Preserve template information and combine with specialist prompt
+                        finalPrompt = `USAR TEMPLATE HTML: ${window.selectedHtmlTemplate.filename}\n\nMantenha a estrutura, estilos e layout do template original. Modifique APENAS o conteúdo das seções, preservando todos os elementos visuais, cores, fontes e animações.\n\n--- PROMPT DO ESPECIALISTA ---\n${data.prompt}`;
+                    }
+                    
+                    // Set the combined prompt in the textarea
+                    promptTextarea.value = finalPrompt;
+                    
+                    // Show guide questions
+                    guideQuestions.style.display = 'block';
+                    
+                    // Update template info if template is selected
+                    updateSelectedTemplateDisplay();
+                    
+                    // Visual feedback
+                    promptTextarea.style.border = '2px solid #4CAF50';
+                    setTimeout(() => {
+                        promptTextarea.style.border = '';
+                    }, 2000);
+                    
+                    // Hide the specific prompt selector since we're using combined prompt
+                    promptSelectorGroup.style.display = 'none';
+                    
+                    showStatus(`Prompt completo do especialista carregado com sucesso!`, 'success');
+                } else {
+                    showStatus('Erro ao carregar prompt do especialista.', 'error');
+                }
+            } catch (error) {
+                console.error('Erro ao carregar prompt:', error);
+                showStatus('Erro ao carregar prompt. Verifique a conexão.', 'error');
+            }
+        }
+        
+        async function loadSpecificPrompt() {
+            const specialistType = document.getElementById('specialist-type').value;
+            const promptKey = document.getElementById('prompt-selector').value;
+            const promptTextarea = document.getElementById('prompt');
+            
+            if (!specialistType || !promptKey) {
+                return;
+            }
+            
+            try {
+                showStatus('Carregando prompt específico...', 'info');
+                const response = await fetch(`http://localhost:8000/specialists/${specialistType}/prompts/${promptKey}`);
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    
+                    // Set the prompt in the textarea
+                    promptTextarea.value = data.prompt;
+                    
+                    // Visual feedback
+                    promptTextarea.style.border = '2px solid #4CAF50';
+                    setTimeout(() => {
+                        promptTextarea.style.border = '';
+                    }, 2000);
+                    
+                    showStatus(`Prompt "${data.title}" carregado com sucesso!`, 'success');
+                } else {
+                    showStatus('Erro ao carregar prompt específico.', 'error');
+                }
+            } catch (error) {
+                console.error('Erro ao carregar prompt específico:', error);
+                showStatus('Erro ao carregar prompt. Verifique a conexão.', 'error');
+            }
+        }
+
+        // Clear history
+        function clearHistory() {
+            if (confirm('Tem certeza que deseja limpar todo o histórico?')) {
+                localStorage.removeItem('reportHistory');
+                 loadHistory();
+                 showStatus('Histórico limpo com sucesso!', 'success');
+            }
+        }
+
+        // Update prompt with answers from guide questions
+        function updatePromptWithAnswers() {
+            const specialistType = document.getElementById('specialist-type').value;
+            if (!specialistType) return;
+
+            const questions = [
+                { id: 'question1', label: 'Objetivo principal' },
+                { id: 'question2', label: 'Público-alvo' },
+                { id: 'question3', label: 'Dados/informações principais' },
+                { id: 'question4', label: 'Ação esperada' },
+                { id: 'question5', label: 'Contexto/prazo' },
+                { id: 'question6', label: 'Solicitação específica' }
+            ];
+
+            let answersText = '';
+            let hasAnswers = false;
+
+            questions.forEach(q => {
+                const answer = document.getElementById(q.id).value.trim();
+                if (answer) {
+                    answersText += `\n\n**${q.label}:** ${answer}`;
+                    hasAnswers = true;
+                }
+            });
+
+            // Get the base prompt from the specialist
+            const promptTextarea = document.getElementById('prompt');
+            let basePrompt = promptTextarea.value;
+
+            // Remove previous answers if they exist
+            const answersSectionStart = basePrompt.indexOf('\n\n--- INFORMAÇÕES ADICIONAIS ---');
+            if (answersSectionStart !== -1) {
+                basePrompt = basePrompt.substring(0, answersSectionStart);
+            }
+
+            // Ensure we preserve both template and specialist information
+            if (window.selectedHtmlTemplate && !basePrompt.includes('USAR TEMPLATE HTML:')) {
+                // If template is selected but not in prompt, add it
+                const specialistPrompt = basePrompt;
+                basePrompt = `USAR TEMPLATE HTML: ${window.selectedHtmlTemplate.filename}\n\nMantenha a estrutura, estilos e layout do template original. Modifique APENAS o conteúdo das seções, preservando todos os elementos visuais, cores, fontes e animações.\n\n--- PROMPT DO ESPECIALISTA ---\n${specialistPrompt}`;
+            }
+
+            // Add template style instruction
+            const templateSelect = document.getElementById('template-select');
+            const selectedTemplate = templateSelect ? templateSelect.value : '';
+            let templateInstruction = '';
+            if (selectedTemplate && templateSelect) {
+                const templateName = templateSelect.options[templateSelect.selectedIndex].text;
+                templateInstruction = `\n\n**IMPORTANTE:** A apresentação deve manter rigorosamente o estilo e formato do template "${templateName}" selecionado.`;
+            }
+
+            // Add file information if uploaded
+            const uploadedFileNameElement = document.getElementById('uploaded-file-name');
+            const uploadedFileName = uploadedFileNameElement ? uploadedFileNameElement.textContent : '';
+            let fileInstruction = '';
+            if (uploadedFileName) {
+                fileInstruction = `\n\n**ARQUIVO ANEXADO:** ${uploadedFileName} - Utilize as informações deste arquivo para enriquecer o conteúdo da apresentação.`;
+            }
+
+            // Combine everything
+            if (hasAnswers || templateInstruction || fileInstruction) {
+                promptTextarea.value = basePrompt + '\n\n--- INFORMAÇÕES ADICIONAIS ---' + templateInstruction + fileInstruction + answersText;
+            } else {
+                promptTextarea.value = basePrompt;
+            }
+        }
+
+        // Update selected template display
+        function updateSelectedTemplateDisplay() {
+            const templateSelect = document.getElementById('template-select');
+            const selectedTemplateInfo = document.getElementById('selected-template-info');
+            const selectedTemplateName = document.getElementById('selected-template-name');
+            const selectedTemplateDesc = document.getElementById('selected-template-desc');
+
+            if (templateSelect && templateSelect.value && selectedTemplateInfo) {
+                const selectedOption = templateSelect.options[templateSelect.selectedIndex];
+                if (selectedTemplateName) selectedTemplateName.textContent = selectedOption.text;
+                if (selectedTemplateDesc) selectedTemplateDesc.textContent = 'Template aplicado automaticamente na geração';
+                selectedTemplateInfo.style.display = 'block';
+            } else if (selectedTemplateInfo) {
+                selectedTemplateInfo.style.display = 'none';
+            }
+        }
+
+        // Handle file upload
+        function handleFileUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const uploadedFileInfo = document.getElementById('uploaded-file-info');
+            const uploadedFileName = document.getElementById('uploaded-file-name');
+
+            // Show file info
+            if (uploadedFileName) uploadedFileName.textContent = file.name;
+            if (uploadedFileInfo) uploadedFileInfo.style.display = 'block';
+
+            // Update prompt with file information
+            updatePromptWithAnswers();
+
+            showStatus(`Arquivo "${file.name}" carregado com sucesso!`, 'success');
+        }
+
+        // Remove uploaded file
+        function removeUploadedFile() {
+            const fileUpload = document.getElementById('file-upload');
+            const uploadedFileInfo = document.getElementById('uploaded-file-info');
+
+            // Clear file input
+            if (fileUpload) fileUpload.value = '';
+            if (uploadedFileInfo) uploadedFileInfo.style.display = 'none';
+
+            // Update prompt to remove file information
+            updatePromptWithAnswers();
+
+            showStatus('Arquivo removido com sucesso!', 'success');
+        }
+
+        // Initialize when page loads
+        // Load Darede templates
+        async function loadDaredeTemplates() {
+            try {
+                const response = await fetch('http://localhost:8000/templates');
+                const data = await response.json();
+                
+                const templateSelector = document.getElementById('template-selector');
+                if (templateSelector && data.templates) {
+                    templateSelector.innerHTML = '<option value="">Selecione um template Darede...</option>';
+                    
+                    data.templates.forEach(template => {
+                        const option = document.createElement('option');
+                        option.value = template.filename;
+                        option.textContent = template.name;
+                        option.dataset.description = template.description;
+                        templateSelector.appendChild(option);
+                    });
+                    
+                    // Auto-select first template if available
+                    if (data.templates.length > 0) {
+                        templateSelector.value = data.templates[0].filename;
+                        updateSelectedTemplate();
+                    }
+                }
+            } catch (error) {
+                console.error('Erro ao carregar templates Darede:', error);
+                const templateSelector = document.getElementById('template-selector');
+                if (templateSelector) {
+                    templateSelector.innerHTML = '<option value="">Erro ao carregar templates</option>';
+                }
+            }
+        }
+
+        // Update selected template
+        function updateSelectedTemplate() {
+            const templateSelector = document.getElementById('template-selector');
+            const templatePreview = document.getElementById('template-preview');
+            const templateDescription = document.getElementById('template-description');
+            
+            if (templateSelector && templateSelector.value) {
+                const selectedOption = templateSelector.options[templateSelector.selectedIndex];
+                const description = selectedOption.dataset.description || 'Template Darede selecionado';
+                
+                if (templateDescription) {
+                    templateDescription.textContent = description;
+                }
+                if (templatePreview) {
+                    templatePreview.style.display = 'block';
+                }
+                
+                // Store selected template
+                window.selectedDaredeTemplate = {
+                    filename: templateSelector.value,
+                    name: selectedOption.textContent
+                };
+            } else {
+                if (templatePreview) {
+                    templatePreview.style.display = 'none';
+                }
+                window.selectedDaredeTemplate = null;
+            }
+        }
+
+        // Dashboard Functions
+        async function loadDashboardData() {
+            try {
+                const response = await fetch('http://localhost:8000/dashboard-data');
+                if (response.ok) {
+                    const data = await response.json();
+                    updateDashboardMetrics(data);
+                } else {
+                    console.error('Erro ao carregar dados do dashboard');
+                    // Show mock data if API fails
+                    updateDashboardMetrics(getMockDashboardData());
+                }
+            } catch (error) {
+                console.error('Erro ao conectar com API do dashboard:', error);
+                // Show mock data if API fails
+                updateDashboardMetrics(getMockDashboardData());
+            }
+        }
+
+        function updateDashboardMetrics(data) {
+            // Update metric cards
+            document.getElementById('reports-count').textContent = data.reports_generated || '0';
+            document.getElementById('tokens-used').textContent = formatNumber(data.tokens_used || 0);
+            document.getElementById('avg-time').textContent = `${data.avg_generation_time || 0}s`;
+            
+            // Update trends
+            updateTrend('reports-trend', data.reports_trend || 0);
+            updateTrend('tokens-trend', data.tokens_trend || 0);
+            updateTrend('time-trend', data.time_trend || 0);
+            
+            // Update most used templates
+            updateTemplatesList(data.most_used_templates || []);
+            
+            // Update specialty usage chart
+            updateSpecialtyChart(data.specialty_usage || {});
+            
+            // Update daily reports chart
+            updateDailyChart(data.daily_reports || []);
+        }
+
+        function updateTrend(elementId, value) {
+            const element = document.getElementById(elementId);
+            if (element) {
+                const isPositive = value >= 0;
+                element.className = `metric-trend ${isPositive ? 'positive' : 'negative'}`;
+                element.textContent = `${isPositive ? '+' : ''}${value}%`;
+            }
+        }
+
+        function updateTemplatesList(templates) {
+            const container = document.getElementById('templates-list');
+            if (container) {
+                container.innerHTML = templates.map(template => `
+                    <div class="template-item">
+                        <span class="template-name">${template.name}</span>
+                        <span class="template-count">${template.count}</span>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function updateSpecialtyChart(data) {
+            // Simple text-based chart for now
+            const container = document.getElementById('specialty-chart');
+            if (container) {
+                const total = Object.values(data).reduce((sum, val) => sum + val, 0);
+                container.innerHTML = Object.entries(data).map(([specialty, count]) => {
+                    const percentage = total > 0 ? Math.round((count / total) * 100) : 0;
+                    return `
+                        <div style="margin-bottom: 8px;">
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
+                                <span style="font-size: 0.9rem;">${specialty}</span>
+                                <span style="font-size: 0.8rem; color: var(--text-secondary);">${percentage}%</span>
+                            </div>
+                            <div style="background: var(--bg-secondary); height: 6px; border-radius: 3px; overflow: hidden;">
+                                <div style="background: var(--green-primary); height: 100%; width: ${percentage}%; transition: width 0.3s ease;"></div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+        }
+
+        function updateDailyChart(data) {
+            // Simple text-based chart for now
+            const container = document.getElementById('daily-chart');
+            if (container) {
+                const maxValue = Math.max(...data.map(d => d.count), 1);
+                container.innerHTML = data.map(day => {
+                    const height = Math.round((day.count / maxValue) * 100);
+                    return `
+                        <div style="display: flex; flex-direction: column; align-items: center; margin: 0 4px;">
+                            <div style="background: var(--green-primary); width: 20px; height: ${height}px; max-height: 60px; border-radius: 2px; margin-bottom: 4px;"></div>
+                            <span style="font-size: 0.7rem; color: var(--text-secondary);">${day.date}</span>
+                            <span style="font-size: 0.7rem; color: var(--text-primary);">${day.count}</span>
+                        </div>
+                    `;
+                }).join('');
+            }
+        }
+
+        function getMockDashboardData() {
+            return {
+                reports_generated: 127,
+                tokens_used: 2847392,
+                avg_generation_time: 8.5,
+                reports_trend: 12,
+                tokens_trend: -5,
+                time_trend: 8,
+                most_used_templates: [
+                    { name: 'Relatório Financeiro', count: 45 },
+                    { name: 'Análise de Vendas', count: 32 },
+                    { name: 'Dashboard Executivo', count: 28 },
+                    { name: 'Relatório de Marketing', count: 22 }
+                ],
+                specialty_usage: {
+                    'Financeiro': 45,
+                    'Marketing': 32,
+                    'Vendas': 28,
+                    'RH': 15,
+                    'Geral': 7
+                },
+                daily_reports: [
+                    { date: '01/01', count: 12 },
+                    { date: '02/01', count: 8 },
+                    { date: '03/01', count: 15 },
+                    { date: '04/01', count: 22 },
+                    { date: '05/01', count: 18 },
+                    { date: '06/01', count: 25 },
+                    { date: '07/01', count: 19 }
+                ]
+            };
+        }
+
+        function formatNumber(num) {
+            if (num >= 1000000) {
+                return (num / 1000000).toFixed(1) + 'M';
+            } else if (num >= 1000) {
+                return (num / 1000).toFixed(1) + 'K';
+            }
+            return num.toString();
+        }
+
+        function refreshDashboard() {
+            loadDashboardData();
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            updatePreview();
+            loadHistory(); // Load history on page load
+            loadHtmlTemplates();
+            loadDaredeTemplates(); // Load Darede templates
+            // Show upload section by default
+            showSection('upload-section');
+        });
+    </script>
+</body>
+</html>

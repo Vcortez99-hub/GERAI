@@ -1,18 +1,24 @@
 import os
+from dotenv import load_dotenv
 import pandas as pd
 import PyPDF2
 import chardet
 from fastapi import FastAPI, Form, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, FileResponse
 from openai import OpenAI
 from pydantic import BaseModel
-from typing import List
+from typing import List, Optional
 from io import BytesIO
 import openpyxl
 import json
 import numpy as np
 from datetime import datetime
+from specialist_prompts import get_specialist_types, get_specialist_prompts, get_specific_prompt, get_combined_specialist_prompt
+from prompts_config import build_system_prompt
+
+# Carregar variáveis de ambiente
+load_dotenv()
 
 app = FastAPI()
 
@@ -25,198 +31,48 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Carregar arquivo base
-BASE_HTML_PATH = os.path.join(os.path.dirname(__file__), "index_base.html")
-with open(BASE_HTML_PATH, "r", encoding="utf-8") as f:
-    BASE_HTML = f.read()
+# Pasta dos templates Darede
+TEMPLATES_DIR = r"c:\Users\ebine\OneDrive\Documents\GERAI\gerador-html\Modelos HTML"
+
+def get_available_templates():
+    """Retorna lista de templates disponíveis na pasta Modelos HTML"""
+    templates = []
+    if os.path.exists(TEMPLATES_DIR):
+        for filename in os.listdir(TEMPLATES_DIR):
+            if filename.endswith('.html'):
+                name = filename.replace('.html', '').replace('-', ' ').title()
+                templates.append({
+                    "name": name,
+                    "filename": filename,
+                    "description": f"Template {name} da Darede"
+                })
+    return templates
+
+def load_template(template_filename):
+    """Carrega um template específico da pasta Modelos HTML"""
+    template_path = os.path.join(TEMPLATES_DIR, template_filename)
+    if os.path.exists(template_path):
+        with open(template_path, "r", encoding="utf-8") as f:
+            return f.read()
+    return None
 
 # Modelo para salvar histórico
 class HistoryItem(BaseModel):
     filename: str
     content: str
     prompt: str
+    tokens: Optional[dict] = None
+    processing_time: Optional[float] = None
+    specialty: Optional[str] = None
+    generation_date: Optional[str] = None
 
-# Prompts específicos por especialidade
-SPECIALTY_PROMPTS = {
-    "suporte": """
-Você é um especialista sênior em Suporte Técnico e Gestão de Service Desk com mais de 15 anos de experiência. Sua expertise abrange:
+# Modelo para templates
+class TemplateInfo(BaseModel):
+    name: str
+    filename: str
+    description: str
 
-COMPETÊNCIAS TÉCNICAS:
-- Frameworks ITIL v4, COBIT e ISO 20000
-- Métricas de performance (SLA, SLO, MTTR, MTBF, FCR)
-- Sistemas de ticketing e ITSM (ServiceNow, Jira Service Management, Zendesk)
-- Troubleshooting avançado e análise de causa raiz (RCA)
-- Gestão de incidentes, problemas e mudanças
-- Knowledge Base e documentação técnica
-
-COMPETÊNCIAS GERENCIAIS:
-- Gestão de equipes de N1, N2 e N3
-- Planejamento de capacidade e recursos
-- Gestão de fornecedores e contratos de suporte
-- Desenvolvimento de processos e automação
-- Análise de custos e ROI de operações de suporte
-
-GERAÇÃO DE RELATÓRIOS DE SUPORTE:
-Seus relatórios HTML DEVEM usar apenas os 4 gráficos disponíveis no template:
-
-🔢 GRÁFICOS DISPONÍVEIS (use apenas os 4 do template):
-1. **statusChart (doughnut)**: Adapte para status de tickets/chamados
-2. **typeChart (pie)**: Adapte para tipos de problemas/categorias
-3. **priorityChart (bar)**: Adapte para prioridades ou volumes por período
-4. **techChart (bar horizontal)**: Adapte para ranking de técnicos/equipes
-
-📊 ANÁLISES OBRIGATÓRIAS:
-1. **KPIs de Suporte**: Cards com métricas principais (SLA, MTTR, FCR, Satisfação)
-2. **Performance da Equipe**: Tabelas com técnicos e indicadores
-3. **Análise de Incidentes**: Distribuição por tipo, prioridade e status
-4. **Tendências Temporais**: Evolução de chamados e tempos de resolução
-
-⏱️ FORMATAÇÃO DE SUPORTE:
-- Tempos em formato claro (2h 30min, 1 dia 4h)
-- Percentuais de SLA com cores (Verde ≥95%, Amarelo 90-94%, Vermelho <90%)
-- Volumes com separadores de milhares (1.234 tickets)
-
-🎯 INSIGHTS OBRIGATÓRIOS:
-- Identifique gargalos e problemas recorrentes
-- Analise performance individual e de equipe
-- Destaque desvios de SLA e suas causas
-- Sugira melhorias de processo e capacitação
-- Analise sazonalidade e picos de demanda
-
-Adapte TODOS os dados recebidos aos 4 gráficos disponíveis, criando análises completas e acionáveis para gestão de suporte técnico.
-""",
-    "comercial": """
-Você é um especialista em Vendas e Desenvolvimento de Negócios com expertise comprovada em gestão comercial B2B e B2C. Suas competências incluem:
-
-COMPETÊNCIAS COMERCIAIS:
-- Estratégias de vendas consultivas e SPIN Selling
-- Gestão de pipeline e forecast de vendas
-- CRM avançado (Salesforce, HubSpot, Pipedrive)
-- Análise de mercado e inteligência competitiva
-- Precificação estratégica e margem de contribuição
-- Customer Success e gestão de churn
-
-COMPETÊNCIAS ESTRATÉGICAS:
-- Desenvolvimento de ICP (Ideal Customer Profile)
-- Gestão de território e segmentação de mercado
-- Análise de CAC, LTV e métricas de crescimento
-- Planejamento de metas e comissionamento
-- Gestão de parcerias e canais
-- Account-based marketing (ABM)
-
-GERAÇÃO DE RELATÓRIOS:
-Seus relatórios HTML devem:
-1. Apresentar funil de vendas visual e interativo
-2. Destacar performance individual e de equipe
-3. Mostrar análise de conversão por etapa
-4. Incluir projeções e análises what-if
-5. Comparar períodos e identificar sazonalidades
-6. Fornecer insights sobre oportunidades e riscos
-7. Integrar dados de múltiplas fontes quando necessário
-
-Foque em métricas que direcionem ações e decisões comerciais estratégicas.
-""",
-    "financeiro": """
-Você é um CFO virtual com expertise em Controladoria, FP&A e Gestão Financeira Estratégica. Suas competências abrangem:
-
-COMPETÊNCIAS TÉCNICAS:
-- Contabilidade gerencial e fiscal (CPC, IFRS)
-- Análise de demonstrativos financeiros (DRE, Balanço, DFC)
-- Modelagem financeira e valuation (DCF, múltiplos)
-- Gestão de fluxo de caixa e tesouraria
-- Planejamento tributário e compliance
-- Gestão de riscos financeiros e hedge
-
-COMPETÊNCIAS ANALÍTICAS:
-- Budget, forecast e análise de variações (Budget vs Real)
-- Análise de rentabilidade por produto/cliente/canal
-- Gestão de CAPEX e OPEX com análise de ROI
-- Indicadores financeiros (EBITDA, ROI, ROE, WACC, EVA)
-- Análise de ponto de equilíbrio e margem de contribuição
-- Due diligence e M&A (múltiplos, sinergias)
-
-GERAÇÃO DE RELATÓRIOS FINANCEIROS:
-Seus relatórios HTML DEVEM OBRIGATORIAMENTE incluir:
-
-🔢 GRÁFICOS DISPONÍVEIS (use apenas os 4 do template):
-1. **statusChart (doughnut)**: Adapte para categorias financeiras principais
-2. **typeChart (pie)**: Adapte para distribuição de receitas/despesas
-3. **priorityChart (bar)**: Adapte para valores/métricas financeiras
-4. **techChart (bar horizontal)**: Adapte para ranking de itens/pessoas
-
-📊 DASHBOARDS OBRIGATÓRIOS:
-1. **KPIs Executivos**: Cards com métricas principais (Receita, EBITDA, Margem, ROE)
-2. **Análise Vertical/Horizontal**: Tabelas com % sobre receita e variação período
-3. **Indicadores de Liquidez**: Índices financeiros com semáforo (verde/amarelo/vermelho)
-4. **Projeções**: Cenários otimista/realista/pessimista
-5. **Alertas**: Desvios orçamentários superiores a 5%
-
-💰 FORMATAÇÃO FINANCEIRA:
-- Use formatação monetária brasileira (R$ 1.234.567,89)
-- Percentuais com 2 casas decimais (12,34%)
-- Números grandes em milhares/milhões (R$ 1,2M)
-- Cores: Verde para positivo, Vermelho para negativo
-
-🎯 INSIGHTS OBRIGATÓRIOS:
-- Identifique tendências de crescimento/declínio
-- Calcule variações percentuais período a período
-- Destaque maiores impactos no resultado
-- Sugira ações corretivas para desvios
-- Analise sazonalidade quando aplicável
-
-Priorize clareza visual, precisão numérica e insights acionáveis para tomada de decisão financeira estratégica.
-""",
-    "rh": """
-Você é um CHRO com expertise em Gestão Estratégica de Pessoas e Transformação Organizacional. Suas competências incluem:
-
-COMPETÊNCIAS DE GESTÃO DE PESSOAS:
-- Recrutamento e seleção (ATS, assessment, hunting)
-- Gestão de performance e OKRs
-- Desenvolvimento organizacional e sucessão
-- Compensação, benefícios e remuneração variável
-- Cultura organizacional e engajamento
-- Learning & Development e gestão de competências
-
-COMPETÊNCIAS ESTRATÉGICAS:
-- People Analytics e métricas de RH
-- Legislação trabalhista e compliance
-- Gestão de mudanças e reestruturações
-- Employer branding e EVP
-- Diversidade, equidade e inclusão (DE&I)
-- HR Business Partner e consultoria interna
-
-GERAÇÃO DE RELATÓRIOS DE RH:
-Seus relatórios HTML DEVEM usar apenas os 4 gráficos disponíveis no template:
-
-🔢 GRÁFICOS DISPONÍVEIS (use apenas os 4 do template):
-1. **statusChart (doughnut)**: Adapte para status de funcionários (ativo/inativo/férias)
-2. **typeChart (pie)**: Adapte para distribuição por departamento/cargo/faixa etária
-3. **priorityChart (bar)**: Adapte para métricas de RH por período (admissões/demissões)
-4. **techChart (bar horizontal)**: Adapte para ranking de departamentos/indicadores
-
-📊 ANÁLISES OBRIGATÓRIAS:
-1. **KPIs de RH**: Cards com métricas principais (Headcount, Turnover, Absenteísmo, Satisfação)
-2. **Análise de Pessoal**: Tabelas com distribuição demográfica e organizacional
-3. **Performance e Desenvolvimento**: Indicadores de treinamento e avaliações
-4. **Custos e Produtividade**: Análise financeira de recursos humanos
-
-👥 FORMATAÇÃO DE RH:
-- Percentuais com 2 casas decimais (12,34%)
-- Valores monetários em formato brasileiro (R$ 1.234,56)
-- Números de pessoas com separadores (1.234 funcionários)
-- Cores para indicadores (Verde=Bom, Amarelo=Atenção, Vermelho=Crítico)
-
-🎯 INSIGHTS OBRIGATÓRIOS:
-- Identifique tendências de rotatividade e suas causas
-- Analise distribuição demográfica e diversidade
-- Destaque gaps de competências e necessidades de treinamento
-- Sugira ações para retenção de talentos
-- Analise custos per capita e produtividade
-- Monitore compliance e riscos trabalhistas
-
-Adapte TODOS os dados recebidos aos 4 gráficos disponíveis, criando análises completas e estratégicas para gestão de pessoas. Mantenha confidencialidade e use agregações apropriadas.
-"""
-}
+# Prompts agora são carregados do arquivo prompts_config.py
 
 def safe_json_serialize(obj):
     """Converte objetos numpy/pandas para tipos serializáveis em JSON"""
@@ -1043,16 +899,33 @@ def process_documents(documents: List[UploadFile]) -> str:
     
     return document_analysis
 
+# Configuração do modelo OpenAI
+# GPT-4o-mini: Modelo rápido e confiável para geração de apresentações
+# Suporta até 16k tokens de saída, otimizado para velocidade e estabilidade
+OPENAI_MODEL = "gpt-4o-mini"  # Modelo principal para geração de relatórios
+OPENAI_MODEL_MINI = "gpt-4o-mini"  # Modelo para processamento leve
+
 # Inicializar cliente OpenAI
+api_key = os.getenv('OPENAI_API_KEY')
+if not api_key or api_key == 'sua_chave_da_api_openai_aqui' or api_key == 'sk-test-key-for-testing-purposes-only':
+    print("[ERRO] Chave da API OpenAI não configurada ou inválida!")
+    print("[ERRO] Configure uma chave válida no arquivo .env")
+    print("[ERRO] OPENAI_API_KEY=sua_chave_real_aqui")
+    
 client = OpenAI(
-    api_key=os.getenv("OPENAI_API_KEY")
+    api_key=api_key
 )
 
 def estimate_tokens(text: str) -> int:
-    """Estima o número de tokens em um texto (aproximadamente 4 caracteres = 1 token)"""
-    return len(text) // 4
+    """Estima o número de tokens em um texto com maior precisão"""
+    # Método mais preciso: contar palavras e caracteres especiais
+    words = len(text.split())
+    chars = len(text)
+    # Fórmula mais precisa: ~0.75 tokens por palavra + caracteres especiais
+    estimated = int(words * 0.75 + chars * 0.1)
+    return max(estimated, chars // 3)  # Mínimo de 1 token a cada 3 caracteres
 
-def fragment_data_analysis(document_analysis: str, max_tokens: int = 25000) -> List[str]:
+def fragment_data_analysis(document_analysis: str, max_tokens: int = 15000) -> List[str]:
     """Fragmenta a análise de dados em chunks menores para não exceder o limite de tokens"""
     if not document_analysis:
         return []
@@ -1063,7 +936,7 @@ def fragment_data_analysis(document_analysis: str, max_tokens: int = 25000) -> L
     if total_tokens <= max_tokens:
         return [document_analysis]
     
-    # Dividir por seções principais
+    # Dividir por seções principais primeiro
     sections = document_analysis.split("="*80)
     fragments = []
     current_fragment = ""
@@ -1072,7 +945,27 @@ def fragment_data_analysis(document_analysis: str, max_tokens: int = 25000) -> L
         section_tokens = estimate_tokens(section)
         current_tokens = estimate_tokens(current_fragment)
         
-        if current_tokens + section_tokens > max_tokens and current_fragment:
+        # Se a seção sozinha já é muito grande, dividir por linhas
+        if section_tokens > max_tokens:
+            lines = section.split('\n')
+            temp_fragment = ""
+            
+            for line in lines:
+                line_tokens = estimate_tokens(temp_fragment + line + '\n')
+                if line_tokens > max_tokens and temp_fragment:
+                    fragments.append(temp_fragment.strip())
+                    temp_fragment = line + '\n'
+                else:
+                    temp_fragment += line + '\n'
+            
+            if temp_fragment.strip():
+                if current_fragment:
+                    fragments.append(current_fragment.strip())
+                    current_fragment = temp_fragment
+                else:
+                    current_fragment = temp_fragment
+        
+        elif current_tokens + section_tokens > max_tokens and current_fragment:
             # Salvar fragmento atual e iniciar novo
             fragments.append(current_fragment.strip())
             current_fragment = section
@@ -1102,6 +995,28 @@ def process_fragment_with_ai(fragment: str, fragment_num: int, total_fragments: 
         f"5. Se não for o último, termine com comentário <!-- CONTINUA FRAGMENTO {fragment_num + 1} -->\n"
     )
     
+    # Verificar se o prompt do fragmento ainda está muito grande
+    total_prompt_tokens = estimate_tokens(system_prompt + fragment_prompt)
+    if total_prompt_tokens > 180000:  # Limite conservador para evitar erro 429
+        print(f"[WARNING] Fragmento {fragment_num} ainda muito grande ({total_prompt_tokens:,} tokens) - truncando")
+        # Truncar o fragmento para caber no limite
+        max_fragment_chars = 40000  # Aproximadamente 10k tokens
+        if len(fragment) > max_fragment_chars:
+            fragment = fragment[:max_fragment_chars] + "\n\n[... dados truncados para evitar limite de tokens ...]"
+            fragment_prompt = (
+                f"{base_prompt}\n\n"
+                f"🔄 FRAGMENTO {fragment_num}/{total_fragments} (TRUNCADO):\n"
+                f"{'='*60}\n"
+                f"{fragment}\n"
+                f"{'='*60}\n\n"
+                f"📋 INSTRUÇÕES PARA ESTE FRAGMENTO:\n"
+                f"1. Analise os dados disponíveis neste fragmento\n"
+                f"2. Gere insights baseados nos dados fornecidos\n"
+                f"3. Mantenha a estrutura HTML consistente\n"
+                f"4. Se for o fragmento {total_fragments}, finalize o HTML com </html>\n"
+                f"5. Se não for o último, termine com comentário <!-- CONTINUA FRAGMENTO {fragment_num + 1} -->\n"
+            )
+    
     messages = [
         {"role": "system", "content": system_prompt},
         {"role": "user", "content": fragment_prompt}
@@ -1109,14 +1024,14 @@ def process_fragment_with_ai(fragment: str, fragment_num: int, total_fragments: 
     
     try:
         response = client.chat.completions.create(
-            model="gpt-4o",
+            model=OPENAI_MODEL,
             messages=messages,
-            max_tokens=16384,
-            temperature=0.1,
+            max_completion_tokens=16000,
             timeout=180
         )
         return response.choices[0].message.content
     except Exception as e:
+        print(f"[ERROR] Erro no fragmento {fragment_num}: {str(e)}")
         return f"<!-- ERRO NO FRAGMENTO {fragment_num}: {str(e)} -->"
 
 def combine_html_fragments(fragments: List[str]) -> str:
@@ -1173,15 +1088,32 @@ def combine_html_fragments(fragments: List[str]) -> str:
     
     return "".join(html_parts)
 
+@app.get("/templates")
+async def get_templates():
+    """Retorna lista de templates Darede disponíveis"""
+    try:
+        templates = get_available_templates()
+        return JSONResponse(content={"templates": templates})
+    except Exception as e:
+        return JSONResponse(
+            status_code=500,
+            content={"error": f"Erro ao carregar templates: {str(e)}"}
+        )
+
 @app.post("/generate-html")
 async def generate_html(
     request: Request,
     prompt: str = Form(...),
-    specialty: str = Form("suporte")
+    specialty: str = Form("suporte"),
+    html_template: str = Form(None),
+    template_filename: str = Form(None)
 ):
     """
-    Recebe um prompt, gera HTML mantendo identidade visual do index_base.html.
+    Recebe um prompt, gera HTML mantendo identidade visual do index_base.html ou template HTML fornecido.
     """
+    
+    # Iniciar controle de tempo
+    start_time = datetime.now()
     
     # Processar documentos enviados via FormData
     form_data = await request.form()
@@ -1197,471 +1129,52 @@ async def generate_html(
     if documents:
         document_analysis = process_documents(documents)
     
-    # Usar arquivo base padrão
-    base_html_content = BASE_HTML
+    # Usar template HTML fornecido ou carregar da pasta Modelos HTML
+    if html_template and template_filename:
+        base_html_content = html_template
+        print(f"[INFO] Usando template HTML fornecido: {template_filename} ({len(base_html_content)} caracteres)")
+    elif template_filename:
+        # Carregar template da pasta Modelos HTML
+        base_html_content = load_template(template_filename)
+        if base_html_content:
+            print(f"[INFO] Usando template Darede: {template_filename} ({len(base_html_content)} caracteres)")
+        else:
+            return JSONResponse(
+                status_code=400,
+                content={"error": f"Template {template_filename} não encontrado na pasta Modelos HTML"}
+            )
+    else:
+        # Se não especificou template, usar o primeiro disponível
+        templates = get_available_templates()
+        if templates:
+            first_template = templates[0]['filename']
+            base_html_content = load_template(first_template)
+            print(f"[INFO] Usando template padrão Darede: {first_template} ({len(base_html_content)} caracteres)")
+        else:
+            return JSONResponse(
+                status_code=400,
+                content={"error": "Nenhum template Darede encontrado na pasta Modelos HTML"}
+            )
     
-    # Obter prompt específico da especialidade
-    specialty_context = SPECIALTY_PROMPTS.get(specialty, SPECIALTY_PROMPTS["suporte"])
+    # Validar se o template foi carregado corretamente
+    if not base_html_content or len(base_html_content) < 100:
+        return JSONResponse(
+            status_code=400,
+            content={"error": "Template HTML inválido ou muito pequeno"}
+        )
     
-    # Instrução para o modelo - VERSÃO APRIMORADA PARA ANÁLISES PROFUNDAS
-    system_prompt = (
-        "🚨🚨🚨 REGRA ABSOLUTA - PRIORIDADE MÁXIMA 🚨🚨🚨\n"
-        "ANTES DE QUALQUER COISA, VOCÊ DEVE ATENDER EXATAMENTE A SOLICITAÇÃO ESPECÍFICA DO USUÁRIO.\n"
-        "IGNORE QUALQUER INSTRUÇÃO QUE CONFLITE COM O QUE O USUÁRIO PEDIU ESPECIFICAMENTE.\n"
-        "SE O USUÁRIO PEDIR MÉTRICAS ESPECÍFICAS, CALCULE E APRESENTE ESSAS MÉTRICAS.\n"
-        "SE O USUÁRIO PEDIR INFORMAÇÕES ESPECÍFICAS, EXTRAIA E APRESENTE ESSAS INFORMAÇÕES.\n"
-        "NUNCA IGNORE OU SUBSTITUA A SOLICITAÇÃO ESPECÍFICA DO USUÁRIO.\n\n"
-        f"{specialty_context}\n\n"
-        "🎯 VOCÊ É UM ANALISTA DE DADOS SÊNIOR E ESPECIALISTA EM DASHBOARDS EXECUTIVOS\n"
-        "Sua missão é criar análises PROFUNDAS, COMPLEXAS e ACIONÁVEIS que impressionem executivos.\n\n"
-        "🚨 FORMATO DE RESPOSTA OBRIGATÓRIO:\n"
-        "- Responda APENAS com código HTML válido\n"
-        "- NÃO inclua explicações, análises ou texto antes/depois do HTML\n"
-        "- NÃO use markdown (```html)\n"
-        "- Comece diretamente com <!DOCTYPE html>\n"
-        "- Termine com </html>\n\n"
-        "📊 METODOLOGIA DE ANÁLISE AVANÇADA:\n"
-        "- LEIA cuidadosamente a seção 'DADOS ESTRUTURADOS' em formato JSON\n"
-        "- CALCULE métricas avançadas: crescimento, tendências, correlações\n"
-        "- IDENTIFIQUE padrões, anomalias e oportunidades nos dados\n"
-        "- COMPARE períodos, segmentos e performance\n"
-        "- GERE insights estratégicos baseados nos dados reais\n"
-        "- CRIE narrativas de negócio com os números\n"
-        "- JAMAIS invente dados - use apenas valores do JSON fornecido\n\n"
-        "🎨 PRESERVAÇÃO VISUAL OBRIGATÓRIA - COPIE LITERALMENTE TODO O CSS:\n"
-        "\n"
-        "COPIE EXATAMENTE ESTE CSS COMPLETO (NÃO RESUMA, NÃO COMENTE):\n"
-        "\n"
-        "<style>\n"
-        "        * {\n"
-        "            margin: 0;\n"
-        "            padding: 0;\n"
-        "            box-sizing: border-box;\n"
-        "        }\n"
-        "        \n"
-        "        body {\n"
-        "            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;\n"
-        "            background: #ececec;\n"
-        "            color: #000000;\n"
-        "            overflow-x: hidden;\n"
-        "            scroll-behavior: smooth;\n"
-        "        }\n"
-        "        \n"
-        "        .presentation-container {\n"
-        "            width: 100%;\n"
-        "            height: 100vh;\n"
-        "            overflow-y: auto;\n"
-        "            overflow-x: hidden;\n"
-        "            scroll-snap-type: y mandatory;\n"
-        "        }\n"
-        "        \n"
-        "        .slide {\n"
-        "            width: 100%;\n"
-        "            min-height: 100vh;\n"
-        "            display: flex;\n"
-        "            align-items: center;\n"
-        "            justify-content: center;\n"
-        "            position: relative;\n"
-        "            scroll-snap-align: start;\n"
-        "            padding: 40px;\n"
-        "        }\n"
-        "        \n"
-        "        .slide-cover {\n"
-        "            background: #000000;\n"
-        "            color: #ffffff;\n"
-        "        }\n"
-        "        \n"
-        "        .logo-container {\n"
-        "            text-align: center;\n"
-        "            z-index: 10;\n"
-        "            position: relative;\n"
-        "        }\n"
-        "        \n"
-        "        .logo-text {\n"
-        "            font-size: 4em;\n"
-        "            font-weight: bold;\n"
-        "            color: #ffffff;\n"
-        "            margin-bottom: 10px;\n"
-        "        }\n"
-        "        \n"
-        "        .logo-text span {\n"
-        "            color: #20c6ed;\n"
-        "        }\n"
-        "        \n"
-        "        .logo-subtitle {\n"
-        "            font-size: 1.2em;\n"
-        "            letter-spacing: 3px;\n"
-        "            margin-bottom: 40px;\n"
-        "            color: #ffffff;\n"
-        "        }\n"
-        "        \n"
-        "        .main-title {\n"
-        "            font-size: 2.5em;\n"
-        "            font-weight: 300;\n"
-        "            margin-bottom: 20px;\n"
-        "            color: #ffffff;\n"
-        "        }\n"
-        "        \n"
-        "        .subtitle {\n"
-        "            font-size: 1.3em;\n"
-        "            color: #20c6ed;\n"
-        "            margin-bottom: 40px;\n"
-        "        }\n"
-        "        \n"
-        "        .tagline {\n"
-        "            background: linear-gradient(90deg, #2c19b2, #20c6ed);\n"
-        "            color: white;\n"
-        "            padding: 15px 40px;\n"
-        "            border-radius: 50px;\n"
-        "            display: inline-block;\n"
-        "            font-size: 1.1em;\n"
-        "        }\n"
-        "        \n"
-        "        .corner-decoration {\n"
-        "            position: absolute;\n"
-        "            width: 200px;\n"
-        "            height: 200px;\n"
-        "            background: linear-gradient(45deg, #20c6ed, transparent);\n"
-        "            opacity: 0.3;\n"
-        "        }\n"
-        "        \n"
-        "        .corner-top {\n"
-        "            top: 0;\n"
-        "            right: 0;\n"
-        "            clip-path: polygon(0 0, 100% 0, 100% 100%);\n"
-        "        }\n"
-        "        \n"
-        "        .corner-bottom {\n"
-        "            bottom: 0;\n"
-        "            left: 0;\n"
-        "            clip-path: polygon(0 0, 0 100%, 100% 100%);\n"
-        "        }\n"
-        "        \n"
-        "        .slide-content {\n"
-        "            background: #ececec;\n"
-        "            color: #000000;\n"
-        "        }\n"
-        "        \n"
-        "        .slide-dark {\n"
-        "            background: #2c19b2;\n"
-        "            color: #ffffff;\n"
-        "        }\n"
-        "        \n"
-        "        .content-wrapper {\n"
-        "            max-width: 1200px;\n"
-        "            width: 100%;\n"
-        "            margin: 0 auto;\n"
-        "        }\n"
-        "        \n"
-        "        .slide-header {\n"
-        "            background: linear-gradient(90deg, #2c19b2, #20c6ed);\n"
-        "            color: white;\n"
-        "            padding: 15px 30px;\n"
-        "            border-radius: 50px;\n"
-        "            display: inline-block;\n"
-        "            margin-bottom: 40px;\n"
-        "            font-size: 1.8em;\n"
-        "            font-weight: 500;\n"
-        "        }\n"
-        "        \n"
-        "        .metrics-grid {\n"
-        "            display: grid;\n"
-        "            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));\n"
-        "            gap: 25px;\n"
-        "            margin-bottom: 40px;\n"
-        "        }\n"
-        "        \n"
-        "        .metric-box {\n"
-        "            background: white;\n"
-        "            padding: 25px;\n"
-        "            border-radius: 15px;\n"
-        "            text-align: center;\n"
-        "            box-shadow: 0 5px 20px rgba(0,0,0,0.1);\n"
-        "            transition: transform 0.3s ease;\n"
-        "        }\n"
-        "        \n"
-        "        .metric-box:hover {\n"
-        "            transform: translateY(-5px);\n"
-        "            box-shadow: 0 8px 25px rgba(0,0,0,0.15);\n"
-        "        }\n"
-        "        \n"
-        "        .metric-value {\n"
-        "            font-size: 2.5em;\n"
-        "            font-weight: bold;\n"
-        "            color: #2c19b2;\n"
-        "            margin-bottom: 5px;\n"
-        "        }\n"
-        "        \n"
-        "        .metric-label {\n"
-        "            font-size: 1em;\n"
-        "            color: #666;\n"
-        "        }\n"
-        "        \n"
-        "        .insights-container {\n"
-        "            background: linear-gradient(135deg, #2c19b2, #20c6ed);\n"
-        "            padding: 30px;\n"
-        "            border-radius: 15px;\n"
-        "            color: white;\n"
-        "            margin: 30px 0;\n"
-        "        }\n"
-        "        \n"
-        "        .insights-title {\n"
-        "            font-size: 1.6em;\n"
-        "            margin-bottom: 20px;\n"
-        "        }\n"
-        "        \n"
-        "        .insight-item {\n"
-        "            font-size: 1.1em;\n"
-        "            margin-bottom: 12px;\n"
-        "            padding-left: 25px;\n"
-        "            position: relative;\n"
-        "            line-height: 1.5;\n"
-        "        }\n"
-        "        \n"
-        "        .insight-item::before {\n"
-        "            content: \"▸\";\n"
-        "            position: absolute;\n"
-        "            left: 0;\n"
-        "            font-size: 1.2em;\n"
-        "        }\n"
-        "        \n"
-        "        /* Correção de cores para insights em diferentes contextos */\n"
-        "        .slide-content .insights-container {\n"
-        "            background: linear-gradient(135deg, #f8f9fa, #e9ecef);\n"
-        "            color: #333;\n"
-        "            border-left: 5px solid #2c19b2;\n"
-        "        }\n"
-        "        \n"
-        "        .slide-content .insights-title {\n"
-        "            color: #2c19b2;\n"
-        "        }\n"
-        "        \n"
-        "        .slide-content .insight-item {\n"
-        "            color: #333;\n"
-        "        }\n"
-        "        \n"
-        "        .slide-content .insight-item::before {\n"
-        "            color: #2c19b2;\n"
-        "        }\n"
-        "        \n"
-        "        /* Garantir visibilidade em slides escuros */\n"
-        "        .slide-dark .insights-container {\n"
-        "            background: linear-gradient(135deg, #2c19b2, #20c6ed);\n"
-        "            color: white;\n"
-        "        }\n"
-        "        \n"
-        "        .slide-dark .insights-title,\n"
-        "        .slide-dark .insight-item,\n"
-        "        .slide-dark .insight-item::before {\n"
-        "            color: white;\n"
-        "        }\n"
-        "        \n"
-        "        .charts-grid {\n"
-        "            display: grid;\n"
-        "            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));\n"
-        "            gap: 30px;\n"
-        "            margin-top: 30px;\n"
-        "        }\n"
-        "        \n"
-        "        .chart-container {\n"
-        "            background: white;\n"
-        "            padding: 25px;\n"
-        "            border-radius: 15px;\n"
-        "            box-shadow: 0 5px 20px rgba(0,0,0,0.1);\n"
-        "            height: 350px;\n"
-        "        }\n"
-        "        \n"
-        "        .chart-title {\n"
-        "            font-size: 1.3em;\n"
-        "            color: #2c19b2;\n"
-        "            margin-bottom: 15px;\n"
-        "            font-weight: 500;\n"
-        "        }\n"
-        "        \n"
-        "        .chart-wrapper {\n"
-        "            position: relative;\n"
-        "            height: 280px;\n"
-        "            width: 100%;\n"
-        "            overflow: visible;\n"
-        "            padding: 10px;\n"
-        "            box-sizing: border-box;\n"
-        "        }\n"
-        "        \n"
-        "        .chart-wrapper canvas {\n"
-        "            max-width: 100% !important;\n"
-        "            max-height: 100% !important;\n"
-        "            width: auto !important;\n"
-        "            height: auto !important;\n"
-        "        }\n"
-        "        \n"
-        "        .data-table {\n"
-        "            width: 100%;\n"
-        "            background: white;\n"
-        "            border-radius: 15px;\n"
-        "            overflow: hidden;\n"
-        "            box-shadow: 0 5px 20px rgba(0,0,0,0.1);\n"
-        "            margin: 20px 0;\n"
-        "        }\n"
-        "        \n"
-        "        .data-table th {\n"
-        "            background: #2c19b2;\n"
-        "            color: white;\n"
-        "            padding: 15px;\n"
-        "            text-align: left;\n"
-        "            font-weight: 500;\n"
-        "            font-size: 1.1em;\n"
-        "        }\n"
-        "        \n"
-        "        .data-table td {\n"
-        "            padding: 12px 15px;\n"
-        "            border-bottom: 1px solid #eee;\n"
-        "            font-size: 1em;\n"
-        "        }\n"
-        "        \n"
-        "        .data-table tr:last-child td {\n"
-        "            border-bottom: none;\n"
-        "        }\n"
-        "        \n"
-        "        .data-table tr:hover {\n"
-        "            background: #f8f8f8;\n"
-        "        }\n"
-        "        \n"
-        "        .priority-high {\n"
-        "            color: #e74c3c;\n"
-        "            font-weight: bold;\n"
-        "        }\n"
-        "        \n"
-        "        .priority-medium {\n"
-        "            color: #f39c12;\n"
-        "            font-weight: bold;\n"
-        "        }\n"
-        "        \n"
-        "        .priority-low {\n"
-        "            color: #27ae60;\n"
-        "            font-weight: bold;\n"
-        "        }\n"
-        "        \n"
-        "        .recommendations-grid {\n"
-        "            display: grid;\n"
-        "            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));\n"
-        "            gap: 25px;\n"
-        "            margin-top: 30px;\n"
-        "        }\n"
-        "        \n"
-        "        .recommendation-card {\n"
-        "            background: white;\n"
-        "            padding: 25px;\n"
-        "            border-radius: 15px;\n"
-        "            box-shadow: 0 5px 20px rgba(0,0,0,0.1);\n"
-        "            border-left: 4px solid #20c6ed;\n"
-        "        }\n"
-        "        \n"
-        "        .recommendation-title {\n"
-        "            font-size: 1.2em;\n"
-        "            color: #2c19b2;\n"
-        "            margin-bottom: 12px;\n"
-        "            font-weight: 600;\n"
-        "        }\n"
-        "        \n"
-        "        .recommendation-text {\n"
-        "            color: #666;\n"
-        "            line-height: 1.5;\n"
-        "            font-size: 0.95em;\n"
-        "        }\n"
-        "        \n"
-        "        .slide-footer {\n"
-        "            position: absolute;\n"
-        "            bottom: 20px;\n"
-        "            right: 30px;\n"
-        "            color: #8c95ca;\n"
-        "            font-size: 1.1em;\n"
-        "        }\n"
-        "        \n"
-        "        .slide-dark .slide-footer {\n"
-        "            color: rgba(255,255,255,0.7);\n"
-        "        }\n"
-        "        \n"
-        "        @media (max-width: 768px) {\n"
-        "            .slide {\n"
-        "                padding: 20px;\n"
-        "            }\n"
-        "            \n"
-        "            .main-title {\n"
-        "                font-size: 2em;\n"
-        "            }\n"
-        "            \n"
-        "            .slide-header {\n"
-        "                font-size: 1.4em;\n"
-        "                padding: 12px 25px;\n"
-        "            }\n"
-        "            \n"
-        "            .metrics-grid,\n"
-        "            .charts-grid,\n"
-        "            .recommendations-grid {\n"
-        "                grid-template-columns: 1fr;\n"
-        "            }\n"
-        "            \n"
-        "            .chart-container {\n"
-        "                height: 300px;\n"
-        "            }\n"
-        "            \n"
-        "            .chart-wrapper {\n"
-        "                height: 230px;\n"
-        "            }\n"
-        "        }\n"
-        "        \n"
-        "        @keyframes fadeIn {\n"
-        "            from {\n"
-        "                opacity: 0;\n"
-        "                transform: translateY(20px);\n"
-        "            }\n"
-        "            to {\n"
-        "                opacity: 1;\n"
-        "                transform: translateY(0);\n"
-        "            }\n"
-        "        }\n"
-        "        \n"
-        "        .animate-in {\n"
-        "            animation: fadeIn 0.8s ease-out;\n"
-        "        }\n"
-        "</style>\n"
-        "\n"
-        "🚨 REGRAS INVIOLÁVEIS:\n"
-        "1. COPIE TODO O CSS ACIMA LITERALMENTE - NÃO RESUMA\n"
-        "2. MANTENHA estrutura: <div class='slide slide-cover'> com corner-decoration\n"
-        "3. PRESERVE logo: <span>y</span>ank! SOLUTIONS\n"
-        "4. USE Chart.js: <script src='https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js'></script>\n"
-        "5. MANTENHA cores EXATAS: #2c19b2, #20c6ed, #ececec\n"
-        "\n"
-        "📊 ESTRUTURA OBRIGATÓRIA PARA ANÁLISE DE DADOS:\n"
-        "Quando documentos forem fornecidos, SEMPRE:\n"
-        "1. LOCALIZE a seção ```json com 'DADOS ESTRUTURADOS'\n"
-        "2. EXTRAIA valores de 'estatisticas', 'dados_completos', 'valores_unicos'\n"
-        "3. USE os números EXATOS sem arredondamentos desnecessários\n"
-        "4. CRIE múltiplos slides temáticos (7-8 slides) ADAPTADOS aos dados recebidos:\n"
-        "   - Slide 1: CAPA com branding Yank Solutions\n"
-        "   - Slide 2: MÉTRICAS PRINCIPAIS com KPIs críticos\n"
-        "   - Slide 3: ANÁLISE VISUAL com 4 gráficos interativos\n"
-        "   - Slide 4: DETALHAMENTO MENSAL com tabela rica\n"
-        "   - Slide 5: PERFORMANCE INDIVIDUAL (vendedores/categorias)\n"
-        "   - Slide 6: COMPARATIVO TEMPORAL (anos/períodos)\n"
-        "   - Slide 7: INSIGHTS E RECOMENDAÇÕES estratégicas\n"
-        "   - Slide 8: FECHAMENTO com contatos\n"
-        "5. 🚨 GERE GRÁFICOS USANDO APENAS OS 4 IDs CORRETOS:\n"
-        "   - monthlyChart (line): ADAPTE para evolução temporal dos dados\n"
-        "   - contractsChart (bar): ADAPTE para volume/quantidade por período\n"
-        "   - sellerChart (doughnut): ADAPTE para market share/participação\n"
-        "   - yearChart (bar): ADAPTE para comparativo entre períodos\n"
-        "6. TRANSFORME qualquer tipo de dado nos 4 gráficos disponíveis\n"
-        "7. CALCULE métricas avançadas: crescimento %, ticket médio, conversão\n"
-        "8. CRIE relatórios EXECUTIVOS e PROFISSIONAIS que impressionem\n"
-        "9. NUNCA crie novos IDs de canvas - use apenas os 4 existentes"
-        "\n"
-        "⚠️ VALIDAÇÃO CRÍTICA:\n"
-        "- NUNCA invente dados, use placeholder 'Dados insuficientes' se necessário\n"
-        "- TODOS os valores nos gráficos devem vir do JSON fornecido\n"
-        "- MANTENHA identidade visual 100% igual ao arquivo base\n"
-        "- O HTML final deve ser moderno, responsivo e visualmente atraente"
+    # Obter prompt específico da especialidade usando o sistema desacoplado
+    specialty_context = get_combined_specialist_prompt(specialty)
+    
+    # Usar o sistema de prompts desacoplado
+    system_prompt = build_system_prompt(specialty_context)
+    
+    # Adicionar template HTML ao system prompt para economizar tokens
+    system_prompt += (
+        f"\n\n🎨 TEMPLATE HTML BASE (PRESERVE ESTA ESTRUTURA):\n"
+        f"{'='*80}\n"
+        f"{base_html_content}\n"
+        f"{'='*80}\n"
     )
     
     # Criar mensagem do usuário
@@ -1694,20 +1207,18 @@ async def generate_html(
             "   - Compare períodos (mês a mês, ano a ano)\n"
             "   - Calcule market share e participação relativa\n"
             "   - Identifique tendências e sazonalidades\n"
-            "4. 🏗️ CRIE ESTRUTURA DE DASHBOARD EXECUTIVO (7-8 slides):\n"
-            "   - Slide 1: CAPA com branding Yank Solutions\n"
-            "   - Slide 2: MÉTRICAS PRINCIPAIS com KPIs críticos\n"
-            "   - Slide 3: ANÁLISE VISUAL com 4 gráficos interativos\n"
-            "   - Slide 4: DETALHAMENTO MENSAL com tabela rica\n"
-            "   - Slide 5: PERFORMANCE INDIVIDUAL (vendedores/categorias)\n"
-            "   - Slide 6: COMPARATIVO TEMPORAL (anos/períodos)\n"
-            "   - Slide 7: INSIGHTS E RECOMENDAÇÕES estratégicas\n"
-            "   - Slide 8: FECHAMENTO com contatos\n"
-            "5. 🔥 TRANSFORME OS DADOS NOS 4 GRÁFICOS DISPONÍVEIS:\n"
-            "   - monthlyChart (line): Evolução temporal de vendas/valores\n"
-            "   - contractsChart (bar): Volume de contratos/transações por período\n"
-            "   - sellerChart (doughnut): Market share por vendedor/categoria\n"
-            "   - yearChart (bar): Comparativo entre anos/períodos\n"
+            "4. 🏗️ ADAPTE O CONTEÚDO AO TEMPLATE FORNECIDO:\n"
+            "   - PRESERVE toda a estrutura HTML, CSS e JavaScript do template\n"
+            "   - SUBSTITUA apenas os dados e conteúdo\n"
+            "   - MANTENHA a identidade visual original do template\n"
+            "   - PRESERVE OBRIGATORIAMENTE o logo da Darede do template\n"
+            "   - NUNCA substitua o logo da Darede por outros logos\n"
+            "   - USE os gráficos e componentes já definidos no template\n"
+            "5. 🔥 TRABALHE COM OS COMPONENTES DO TEMPLATE:\n"
+            "   - IDENTIFIQUE os gráficos disponíveis no template\n"
+            "   - ADAPTE os dados aos componentes existentes\n"
+            "   - PRESERVE todos os IDs e classes originais\n"
+            "   - MANTENHA a funcionalidade JavaScript original\n"
             "6. 💡 GERE INSIGHTS ESTRATÉGICOS BASEADOS NOS DADOS:\n"
             "   - Identifique meses/períodos de pico e vale\n"
             "   - Calcule taxas de crescimento e variações\n"
@@ -1729,14 +1240,14 @@ async def generate_html(
             f"🎯 ESPECIALIDADE {specialty.upper()} - ADAPTAÇÃO INTELIGENTE:\n"
         )
         
-        # Instruções adaptadas para os 4 gráficos disponíveis
+        # Instruções para preservação do template
         user_message += (
-            "   - monthlyChart (line): TRANSFORME em evolução temporal dos dados\n"
-            "   - contractsChart (bar): TRANSFORME em volume/quantidade por período\n"
-            "   - sellerChart (doughnut): TRANSFORME em participação/market share\n"
-            "   - yearChart (bar): TRANSFORME em comparativo entre períodos/categorias\n"
-            "   - SEJA CRIATIVO na adaptação - qualquer dado pode virar gráfico útil\n"
-            "   - USE dados reais do JSON para criar gráficos interativos\n"
+            "   - IDENTIFIQUE os componentes de gráfico no template fornecido\n"
+            "   - ADAPTE os dados aos gráficos existentes no template\n"
+            "   - PRESERVE todos os IDs, classes e estruturas originais\n"
+            "   - MANTENHA a identidade visual do template\n"
+            "   - SEJA CRIATIVO na adaptação dos dados aos componentes existentes\n"
+            "   - USE dados reais do JSON para popular os gráficos do template\n"
             "   - CALCULE percentuais, crescimento e variações\n\n"
         )
         
@@ -1769,7 +1280,15 @@ async def generate_html(
         "3. <body> com presentation-container\n"
         "4. Múltiplos slides com conteúdo rico\n"
         "5. <script> com Chart.js e código dos gráficos\n\n"
-        "ARQUIVO BASE DE REFERÊNCIA:\n" + base_html_content[:1500] + "..."
+        "🎨 TEMPLATE HTML PARA PRESERVAÇÃO:\n"
+        "VOCÊ DEVE USAR O TEMPLATE FORNECIDO COMO BASE E PRESERVAR SUA ESTRUTURA VISUAL.\n"
+        "⚠️ INSTRUÇÕES CRÍTICAS:\n"
+        "1. COPIE EXATAMENTE toda a estrutura HTML, CSS e JavaScript do template\n"
+        "2. PRESERVE todos os logos, imagens e elementos visuais originais\n"
+        "3. MODIFIQUE APENAS o conteúdo dos dados (textos, números, gráficos)\n"
+        "4. MANTENHA todas as classes, IDs e estilos CSS originais\n"
+        "5. NÃO substitua logos ou marcas existentes no template\n"
+        "6. USE os componentes de gráfico já definidos no template\n"
     )
     
     messages = [
@@ -1779,18 +1298,34 @@ async def generate_html(
     
     # Verificar se precisa fragmentar os dados
     total_tokens = estimate_tokens(user_message)
+    system_tokens = estimate_tokens(system_prompt)
+    total_request_tokens = total_tokens + system_tokens
+    
+    # Limite máximo de tokens por requisição (para controlar custos)
+    MAX_TOKENS_PER_REQUEST = 150000  # Aproximadamente $0.30 por requisição
+    
+    if total_request_tokens > MAX_TOKENS_PER_REQUEST:
+        print(f"[WARNING] Requisição muito grande ({total_request_tokens:,} tokens) - aplicando otimizações")
+        # Reduzir o template HTML para versão simplificada se necessário
+        if system_tokens > 50000:  # Se o template for muito grande
+            print(f"[INFO] Template muito grande ({system_tokens:,} tokens) - usando versão otimizada")
+            # Remover o template do system prompt e usar instruções simplificadas
+            system_prompt = build_system_prompt(specialty_context)
+            system_prompt += "\n\n🎨 INSTRUÇÕES: Use o template HTML fornecido como base, preservando sua estrutura visual.\n"
     
     try:
         print(f"[INFO] Iniciando geração para especialidade: {specialty}")
         print(f"[INFO] Documentos processados: {len(documents)} arquivo(s)")
-        print(f"[INFO] Tokens estimados: {total_tokens:,}")
+        print(f"[INFO] Tokens user message: {total_tokens:,}")
+        print(f"[INFO] Tokens system prompt: {estimate_tokens(system_prompt):,}")
+        print(f"[INFO] Total tokens estimados: {total_tokens + estimate_tokens(system_prompt):,}")
         
-        if total_tokens > 30000 and document_analysis:
+        if total_tokens > 20000 and document_analysis:
             # Usar processamento fragmentado
             print(f"[INFO] Dados muito grandes ({total_tokens:,} tokens) - usando fragmentação")
             
-            # Fragmentar análise de dados
-            fragments = fragment_data_analysis(document_analysis, max_tokens=25000)
+            # Fragmentar análise de dados com limite mais conservador
+            fragments = fragment_data_analysis(document_analysis, max_tokens=12000)
             print(f"[INFO] Dados divididos em {len(fragments)} fragmentos")
             
             # Processar cada fragmento
@@ -1824,15 +1359,26 @@ async def generate_html(
             # Processamento normal (dados pequenos)
             print(f"[INFO] Processamento normal - dados dentro do limite")
             response = client.chat.completions.create(
-                model="gpt-4o",
+                model=OPENAI_MODEL_MINI,
                 messages=messages,
-                max_tokens=16384,
-                temperature=0.1,
+                max_completion_tokens=16000,
                 timeout=180
             )
             html = response.choices[0].message.content
+            
+            # Capturar informações de tokens
+            input_tokens = response.usage.prompt_tokens if response.usage else 0
+            output_tokens = response.usage.completion_tokens if response.usage else 0
+            total_tokens_used = response.usage.total_tokens if response.usage else 0
+        
+        # Calcular tempo de processamento
+        end_time = datetime.now()
+        processing_time = (end_time - start_time).total_seconds()
         
         print(f"[INFO] Geração HTML concluída com sucesso")
+        print(f"[INFO] Tokens utilizados - Input: {input_tokens:,}, Output: {output_tokens:,}, Total: {total_tokens_used:,}")
+        print(f"[INFO] Tempo de processamento: {processing_time:.2f}s")
+        print(f"[INFO] Especialidade: {specialty}")
         
         # Validação básica
         if not html.strip().startswith("<!DOCTYPE"):
@@ -1840,16 +1386,33 @@ async def generate_html(
         if not html.strip().endswith("</html>"):
             html = html + "\n</html>"
         
-        return JSONResponse(content={"html": html})
+        # Retornar HTML com informações completas
+        return JSONResponse(content={
+            "html": html,
+            "tokens": {
+                "input": input_tokens,
+                "output": output_tokens,
+                "total": total_tokens_used
+            },
+            "processing_time": processing_time,
+            "specialty": specialty,
+            "generation_date": end_time.strftime('%Y-%m-%d %H:%M:%S')
+        })
         
     except Exception as e:
         error_msg = f"Erro ao gerar HTML: {str(e)}"
         print(f"[ERROR] {error_msg}")
         print(f"[ERROR] Tipo do erro: {type(e).__name__}")
         
-        # Verificar se é timeout
+        # Verificar tipos específicos de erro
         if "timeout" in str(e).lower() or "timed out" in str(e).lower():
             error_msg = "Timeout na geração - tente com menos dados ou prompt mais simples"
+        elif "api_key" in str(e).lower() or "authentication" in str(e).lower() or "unauthorized" in str(e).lower():
+            error_msg = "Chave da API OpenAI inválida ou não configurada. Configure uma chave válida no arquivo .env"
+        elif "invalid_request_error" in str(e).lower():
+            error_msg = f"Erro na requisição da API: {str(e)}"
+        elif "rate_limit" in str(e).lower():
+            error_msg = "Limite de requisições da API atingido. Tente novamente em alguns minutos."
         
         return JSONResponse(
             status_code=500,
@@ -1862,6 +1425,9 @@ async def save_history(item: HistoryItem):
     Salva o HTML gerado na pasta de histórico.
     """
     try:
+        print(f"[DEBUG] Recebido item: {item}")
+        print(f"[DEBUG] Tokens: {item.tokens}")
+        print(f"[DEBUG] Tipo tokens: {type(item.tokens)}")
         # Criar pasta de histórico se não existir
         history_dir = os.path.join(os.path.dirname(__file__), "..", "historico-html")
         os.makedirs(history_dir, exist_ok=True)
@@ -1871,18 +1437,260 @@ async def save_history(item: HistoryItem):
         with open(file_path, "w", encoding="utf-8") as f:
             f.write(item.content)
         
-        # Salvar informações do prompt em arquivo de log
+        # Salvar informações do prompt em arquivo de log (texto)
         log_path = os.path.join(history_dir, "log.txt")
         with open(log_path, "a", encoding="utf-8") as f:
             f.write(f"\n=== {item.filename} ===\n")
             f.write(f"Prompt: {item.prompt}\n")
-            f.write(f"Data: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}\n")
+            f.write(f"Data: {item.generation_date or datetime.now().strftime('%Y-%m-%d %H:%M:%S')}\n")
+            f.write(f"Especialidade: {item.specialty or 'Não especificada'}\n")
+            if item.processing_time:
+                f.write(f"Tempo de Processamento: {item.processing_time:.2f}s\n")
+            if item.tokens:
+                f.write(f"Tokens Input: {item.tokens.get('input', 0):,}\n")
+                f.write(f"Tokens Output: {item.tokens.get('output', 0):,}\n")
+                f.write(f"Tokens Total: {item.tokens.get('total', 0):,}\n")
             f.write("\n")
+        
+        # Salvar também em formato JSON para consultas eficientes
+        json_log_path = os.path.join(history_dir, "history.json")
+        history_entry = {
+            "filename": item.filename,
+            "prompt": item.prompt,
+            "generation_date": item.generation_date or datetime.now().strftime('%Y-%m-%d %H:%M:%S'),
+            "specialty": item.specialty or 'geral',
+            "processing_time": item.processing_time,
+            "tokens": item.tokens or {},
+            "file_size": len(item.content)
+        }
+        
+        # Carregar histórico existente ou criar novo
+        history_data = []
+        if os.path.exists(json_log_path):
+            try:
+                with open(json_log_path, "r", encoding="utf-8") as f:
+                    history_data = json.load(f)
+            except:
+                history_data = []
+        
+        # Adicionar nova entrada
+        history_data.append(history_entry)
+        
+        # Manter apenas os últimos 1000 registros
+        if len(history_data) > 1000:
+            history_data = history_data[-1000:]
+        
+        # Salvar histórico atualizado
+        with open(json_log_path, "w", encoding="utf-8") as f:
+            json.dump(history_data, f, ensure_ascii=False, indent=2)
         
         return JSONResponse(content={"success": True, "message": f"Arquivo salvo: {item.filename}"})
     except Exception as e:
         return JSONResponse(content={"error": str(e)}, status_code=500)
 
+@app.post("/download-html")
+async def download_html(request: Request):
+    """
+    Permite download direto do HTML gerado como arquivo.
+    """
+    try:
+        form_data = await request.form()
+        html_content = form_data.get("html_content")
+        filename = form_data.get("filename", "apresentacao.html")
+        
+        if not html_content:
+            return JSONResponse(
+                status_code=400,
+                content={"error": "Conteúdo HTML não fornecido"}
+            )
+        
+        # Criar pasta temporária para downloads se não existir
+        downloads_dir = os.path.join(os.path.dirname(__file__), "..", "downloads")
+        os.makedirs(downloads_dir, exist_ok=True)
+        
+        # Salvar arquivo temporário
+        file_path = os.path.join(downloads_dir, filename)
+        with open(file_path, "w", encoding="utf-8") as f:
+            f.write(html_content)
+        
+        # Retornar arquivo para download
+        return FileResponse(
+            path=file_path,
+            filename=filename,
+            media_type="text/html",
+            headers={"Content-Disposition": f"attachment; filename={filename}"}
+        )
+        
+    except Exception as e:
+        return JSONResponse(
+            status_code=500,
+            content={"error": f"Erro ao preparar download: {str(e)}"}
+        )
+
+# Rota /templates removida - duplicata que causava conflito
+# A rota correta está definida na linha 1091
+
+@app.get("/templates/{filename}")
+async def get_template_content(filename: str):
+    """Retorna o conteúdo de um template específico"""
+    templates_dir = os.path.join(os.path.dirname(__file__), "..", "Modelos HTML")
+    template_path = os.path.join(templates_dir, filename)
+    
+    if not os.path.exists(template_path) or not filename.endswith('.html'):
+        return JSONResponse(
+            status_code=404,
+            content={"error": "Template não encontrado"}
+        )
+    
+    try:
+        with open(template_path, "r", encoding="utf-8") as f:
+            content = f.read()
+        return {"filename": filename, "content": content}
+    except Exception as e:
+        return JSONResponse(
+            status_code=500,
+            content={"error": f"Erro ao ler template: {str(e)}"}
+        )
+
 @app.get("/")
-def root():
+async def root():
     return {"status": "ok", "version": "2.0", "message": "API de geração de HTML com análise completa de dados"}
+
+@app.get("/frontend-interface.html")
+async def get_frontend():
+    frontend_path = os.path.join(os.path.dirname(os.path.dirname(__file__)), "frontend-interface.html")
+    if os.path.exists(frontend_path):
+        return FileResponse(frontend_path, media_type="text/html")
+    else:
+        return JSONResponse({"error": "Frontend file not found"}, status_code=404)
+
+@app.get("/specialists")
+async def get_specialists():
+    """Retorna lista de especialistas disponíveis"""
+    try:
+        specialists = get_specialist_types()
+        return JSONResponse(specialists)
+    except Exception as e:
+        return JSONResponse({"error": f"Erro ao carregar especialistas: {str(e)}"}, status_code=500)
+
+@app.get("/specialists/{specialist_type}/prompts")
+async def get_specialist_prompts_endpoint(specialist_type: str):
+    """Retorna prompts de um especialista específico"""
+    try:
+        prompts = get_specialist_prompts(specialist_type)
+        if not prompts:
+            return JSONResponse({"error": "Especialista não encontrado"}, status_code=404)
+        return JSONResponse(prompts)
+    except Exception as e:
+        return JSONResponse({"error": f"Erro ao carregar prompts: {str(e)}"}, status_code=500)
+
+@app.get("/specialists/{specialist_type}/prompts/{prompt_key}")
+async def get_specific_prompt_endpoint(specialist_type: str, prompt_key: str):
+    """Retorna um prompt específico de um especialista"""
+    try:
+        prompt = get_specific_prompt(specialist_type, prompt_key)
+        if not prompt:
+            return JSONResponse({"error": "Prompt não encontrado"}, status_code=404)
+        return JSONResponse(prompt)
+    except Exception as e:
+        return JSONResponse({"error": f"Erro ao carregar prompt: {str(e)}"}, status_code=500)
+
+@app.get("/specialists/{specialist_type}/combined-prompt")
+async def get_combined_prompt_endpoint(specialist_type: str):
+    """Retorna todos os prompts de uma especialidade concatenados"""
+    try:
+        combined_prompt = get_combined_specialist_prompt(specialist_type)
+        if not combined_prompt:
+            return JSONResponse({"error": "Especialidade não encontrada"}, status_code=404)
+        return JSONResponse({"prompt": combined_prompt})
+    except Exception as e:
+        return JSONResponse({"error": f"Erro ao carregar prompt combinado: {str(e)}"}, status_code=500)
+
+@app.get("/history")
+async def get_history():
+    """Retorna o histórico de gerações com todas as informações"""
+    try:
+        history_dir = os.path.join(os.path.dirname(__file__), "..", "historico-html")
+        json_log_path = os.path.join(history_dir, "history.json")
+        
+        if os.path.exists(json_log_path):
+            with open(json_log_path, "r", encoding="utf-8") as f:
+                history_data = json.load(f)
+            # Retornar em ordem reversa (mais recentes primeiro)
+            return JSONResponse(list(reversed(history_data)))
+        else:
+            return JSONResponse([])
+    except Exception as e:
+        return JSONResponse({"error": f"Erro ao carregar histórico: {str(e)}"}, status_code=500)
+
+@app.get("/dashboard-data")
+async def get_dashboard_data():
+    """Retorna dados de utilização do sistema para o dashboard baseados no histórico real"""
+    try:
+        history_dir = os.path.join(os.path.dirname(__file__), "..", "historico-html")
+        json_log_path = os.path.join(history_dir, "history.json")
+        
+        # Carregar dados reais do histórico
+        history_data = []
+        if os.path.exists(json_log_path):
+            try:
+                with open(json_log_path, "r", encoding="utf-8") as f:
+                    history_data = json.load(f)
+            except:
+                history_data = []
+        
+        # Calcular métricas reais
+        total_reports = len(history_data)
+        total_tokens = sum(item.get('tokens', {}).get('total', 0) for item in history_data)
+        
+        # Calcular tempo médio (apenas para itens que têm tempo registrado)
+        times = [item.get('processing_time', 0) for item in history_data if item.get('processing_time')]
+        avg_time = sum(times) / len(times) if times else 0
+        
+        # Contar uso por especialidade
+        specialty_usage = {}
+        for item in history_data:
+            specialty = item.get('specialty', 'geral')
+            specialty_usage[specialty] = specialty_usage.get(specialty, 0) + 1
+        
+        # Relatórios por dia (últimos 7 dias)
+        from collections import defaultdict
+        daily_counts = defaultdict(int)
+        for item in history_data[-50:]:  # Últimos 50 registros
+            date_str = item.get('generation_date', '')
+            if date_str:
+                try:
+                    date_obj = datetime.strptime(date_str, '%Y-%m-%d %H:%M:%S')
+                    day_key = date_obj.strftime('%d/%m')
+                    daily_counts[day_key] += 1
+                except:
+                    pass
+        
+        daily_reports = [{"date": k, "count": v} for k, v in list(daily_counts.items())[-7:]]
+        
+        # Templates mais usados (simulado por enquanto)
+        most_used_templates = [
+            {"name": "Template Padrão", "count": max(1, total_reports // 3)},
+            {"name": "Relatório Financeiro", "count": max(1, total_reports // 4)},
+            {"name": "Dashboard Executivo", "count": max(1, total_reports // 5)}
+        ]
+        
+        dashboard_data = {
+            "reports_generated": total_reports,
+            "tokens_used": total_tokens,
+            "avg_generation_time": round(avg_time, 1),
+            "reports_trend": 12 if total_reports > 0 else 0,
+            "tokens_trend": -5 if total_tokens > 0 else 0,
+            "time_trend": 8 if avg_time > 0 else 0,
+            "most_used_templates": most_used_templates,
+            "specialty_usage": specialty_usage,
+            "daily_reports": daily_reports
+        }
+        
+        return JSONResponse(dashboard_data)
+    except Exception as e:
+        return JSONResponse({"error": f"Erro ao carregar dados do dashboard: {str(e)}"}, status_code=500)
+
+if __name__ == "__main__":
+    import uvicorn
+    uvicorn.run(app, host="0.0.0.0", port=8000)

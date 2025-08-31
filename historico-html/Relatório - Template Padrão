@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Darede à Nuvem - Soluções GenAI para Befly</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: #0a0a0a;
+            color: #ffffff;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Animated Background */
+        .background-animation {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            z-index: 0;
+            background: linear-gradient(125deg, #0a0a0a 0%, #0f2818 50%, #0a0a0a 100%);
+        }
+
+        /* Particle Network Effect */
+        .particles {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .particle {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: #11713F;
+            border-radius: 50%;
+            opacity: 0.3;
+            animation: float 20s infinite linear;
+        }
+
+        @keyframes float {
+            from {
+                transform: translateY(100vh) translateX(0);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.3;
+            }
+            90% {
+                opacity: 0.3;
+            }
+            to {
+                transform: translateY(-100vh) translateX(100px);
+                opacity: 0;
+            }
+        }
+
+        .presentation-container {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            z-index: 10;
+        }
+
+        .slide {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transform: translateX(100%) scale(0.9);
+            transition: all 1s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            padding: 60px;
+        }
+
+        .slide.active {
+            opacity: 1;
+            transform: translateX(0) scale(1);
+        }
+
+        .slide.prev {
+            transform: translateX(-100%) scale(0.9);
+        }
+
+        .slide-content {
+            max-width: 1400px;
+            width: 100%;
+            text-align: center;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* Logo Darede */
+        .darede-logo {
+            margin-bottom: 40px;
+            animation: logoGlow 3s ease-in-out infinite;
+        }
+
+        .darede-logo svg {
+            height: 60px;
+            width: auto;
+            filter: drop-shadow(0 0 30px rgba(17, 113, 63, 0.5));
+        }
+
+        @keyframes logoGlow {
+            0%, 100% { filter: drop-shadow(0 0 30px rgba(17, 113, 63, 0.5)); }
+            50% { filter: drop-shadow(0 0 50px rgba(17, 113, 63, 0.8)); }
+        }
+
+        /* Logo positioning */
+        .logo-darede {
+            position: absolute;
+            top: 30px;
+            right: 30px;
+            z-index: 100;
+            opacity: 0.9;
+        }
+
+        .logo-darede img {
+            height: 40px;
+            width: auto;
+            filter: drop-shadow(0 0 20px rgba(17, 113, 63, 0.3));
+        }
+
+        /* Typography with Neon Effect */
+        h1 {
+            font-size: 4.5rem;
+            font-weight: 900;
+            margin-bottom: 30px;
+            background: linear-gradient(135deg, #ffffff 0%, #11713F 50%, #ffffff 100%);
+            background-size: 200% 200%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: gradientText 3s ease infinite;
+            text-shadow: 0 0 80px rgba(17, 113, 63, 0.5);
+            letter-spacing: -2px;
+        }
+
+        @keyframes gradientText {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        h2 {
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 30px;
+            color: #ffffff;
+            text-shadow: 0 0 30px rgba(17, 113, 63, 0.3);
+        }
+
+        h3 {
+            font-size: 2rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: #11713F;
+            text-shadow: 0 0 20px rgba(17, 113, 63, 0.5);
+        }
+
+        p {
+            font-size: 1.3rem;
+            line-height: 1.8;
+            margin-bottom: 20px;
+            color: rgba(255, 255, 255, 0.9);
+            font-weight: 300;
+        }
+
+        /* Glassmorphism Cards */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 30px;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .glass-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, transparent 0%, rgba(17, 113, 63, 0.1) 100%);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .glass-card:hover {
+            transform: translateY(-10px) scale(1.02);
+            border-color: #11713F;
+            box-shadow: 0 20px 40px rgba(17, 113, 63, 0.3),
+                        0 0 60px rgba(17, 113, 63, 0.1) inset;
+        }
+
+        .glass-card:hover::before {
+            opacity: 1;
+        }
+
+        /* Stats Grid with Hover Effects */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 30px;
+            margin: 50px 0;
+        }
+
+        .stat-card {
+            background: rgba(17, 113, 63, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 25px;
+            padding: 40px;
+            text-align: center;
+            border: 2px solid rgba(17, 113, 63, 0.3);
+            position: relative;
+            overflow: hidden;
+            transition: all 0.4s ease;
+        }
+
+        .stat-number {
+            font-size: 3.5rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, #11713F 0%, #F1A22D 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 15px;
+            display: block;
+        }
+
+        .stat-label {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 1.1rem;
+            line-height: 1.5;
+        }
+
+        /* Navigation */
+        .navigation {
+            position: fixed;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 20px;
+            z-index: 1000;
+        }
+
+        .nav-btn {
+            padding: 15px 35px;
+            background: linear-gradient(135deg, rgba(17, 113, 63, 0.2) 0%, rgba(17, 113, 63, 0.1) 100%);
+            backdrop-filter: blur(10px);
+            border: 2px solid #11713F;
+            border-radius: 50px;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .nav-btn:hover {
+            background: linear-gradient(135deg, #11713F 0%, #0D512E 100%);
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(17, 113, 63, 0.5);
+        }
+
+        /* Navigation Dots */
+        .nav-dots {
+            position: fixed;
+            right: 40px;
+            top: 50%;
+            transform: translateY(-50%);
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            z-index: 1000;
+        }
+
+        .nav-dot {
+            width: 15px;
+            height: 15px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            border: 2px solid rgba(17, 113, 63, 0.5);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .nav-dot.active {
+            background: rgba(17, 113, 63, 0.3);
+            border-color: #11713F;
+            transform: scale(1.3);
+        }
+
+        /* Slide Indicator */
+        .slide-indicator {
+            position: absolute;
+            bottom: 30px;
+            right: 50px;
+            font-size: 1rem;
+            color: rgba(255, 255, 255, 0.5);
+            font-weight: 600;
+            letter-spacing: 2px;
+        }
+
+        /* Feature Items */
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin: 40px 0;
+        }
+
+        /* Impact Numbers */
+        .impact-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 30px;
+            margin-top: 30px;
+        }
+
+        .impact-item {
+            text-align: center;
+        }
+
+        .impact-number {
+            font-size: 3rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, #F1A22D 0%, #11713F 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            display: block;
+            margin-bottom: 10px;
+        }
+
+        .impact-label {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 1rem;
+        }
+
+        /* Lists */
+        ul {
+            text-align: left;
+            max-width: 100%;
+            margin: 0;
+            padding: 0;
+            list-style: none;
+        }
+
+        li {
+            margin-bottom: 15px;
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 1.1rem;
+            padding-left: 30px;
+            position: relative;
+        }
+
+        li::before {
+            content: '▸';
+            position: absolute;
+            left: 0;
+            color: #11713F;
+            font-size: 1.3rem;
+        }
+
+        /* Accent Text */
+        .accent {
+            color: #F1A22D;
+            font-weight: 700;
+        }
+
+        .green-accent {
+            color: #11713F;
+            font-weight: 700;
+        }
+
+        /* Animations */
+        /* Chat and Action Animations */
+        .chat-message {
+            transition: opacity 0.5s ease;
+        }
+
+        .action-step {
+            transition: all 0.5s ease;
+            transform: translateX(-20px);
+        }
+
+        .action-step.show {
+            opacity: 1 !important;
+            transform: translateX(0);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            h1 { font-size: 3rem; }
+            h2 { font-size: 2rem; }
+            h3 { font-size: 1.5rem; }
+            p, li { font-size: 1rem; }
+            .slide {
+                padding: 30px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Animated Background -->
+    <div class="background-animation"></div>
+    
+    <!-- Particle Effect -->
+    <div class="particles" id="particles"></div>
+
+    <div class="presentation-container">
+
+        <!-- Slide 1: Título -->
+        <div class="slide active">
+            <div class="slide-content">
+                <div class="darede-logo fade-in-up">
+                    <svg viewBox="0 0 200 60" fill="#11713F">
+                        <text x="10" y="40" font-family="Arial, sans-serif" font-size="35" font-weight="bold">DAREDE</text>
+                    </svg>
+                </div>
+                <h1 class="fade-in-up delay-1">Ofertas N8N dentro da AWS</h1>
+                <h2 class="fade-in-up delay-2">Soluções Acessíveis para Pequenos Negócios</h2>
+                <p style="font-size: 1.5rem; margin-top: 50px;" class="fade-in-up delay-3">
+                    Soluções em <span class="accent">computação em nuvem</span> que se adaptam ao seu orçamento.
+                </p>
+            </div>
+            <div class="slide-indicator">01 / 05</div>
+        </div>
+
+        <!-- Slide 2: Opções de N8N -->
+        <div class="slide">
+            <div class="slide-content">
+                <h2 class="fade-in-up">Opções Disponíveis</h2>
+                <div class="stats-grid">
+                    <div class="stat-card glass-card fade-in-up delay-1">
+                        <span class="stat-number">$27–32/mês</span>
+                        <span class="stat-label">Essencial: Instância Linux com PostgreSQL</span>
+                    </div>
+                    <div class="stat-card glass-card fade-in-up delay-2">
+                        <span class="stat-number">$54/mês</span>
+                        <span class="stat-label">Conforto: Instância Linux e Banco de Dados</span>
+                    </div>
+                    <div class="stat-card glass-card fade-in-up delay-3">
+                        <span class="stat-number">$30–37/mês</span>
+                        <span class="stat-label">Com Object Storage Básico</span>
+                    </div>
+                </div>
+            </div>
+            <div class="slide-indicator">02 / 05</div>
+        </div>
+
+        <!-- Slide 3: Benefícios do N8N -->
+        <div class="slide">
+            <div class="slide-content">
+                <h2 class="fade-in-up">Benefícios da N8N na AWS</h2>
+                <ul style="text-align:left;" class="fade-in-up">
+                    <li>Gerenciamento simplificado de workflows</li>
+                    <li>Integração com diversas APIs de forma fácil</li>
+                    <li>Escalabilidade sob demanda</li>
+                    <li>Custos controlados e previsíveis</li>
+                </ul>
+            </div>
+            <div class="slide-indicator">03 / 05</div>
+        </div>
+
+        <!-- Slide 4: Ação Esperada -->
+        <div class="slide">
+            <div class="slide-content">
+                <h2 class="fade-in-up">Ação Esperada</h2>
+                <p style="font-size: 1.4rem;" class="fade-in-up delay-1">Entre em contato para saber mais e personalizar a sua oferta.</p>
+                <p class="fade-in-up delay-2">Preparamos uma solução sob medida para o seu negócio!</p>
+            </div>
+            <div class="slide-indicator">04 / 05</div>
+        </div>
+
+        <!-- Slide 5: Próximos Passos -->
+        <div class="slide">
+            <div class="slide-content">
+                <h2 class="fade-in-up">Próximos Passos</h2>
+                <p class="fade-in-up delay-1">Agende uma reunião conosco para discutir sua solução ideal.</p>
+                <p class="fade-in-up delay-2">Entrega garantida em até 20 dias.</p>
+                <h3 class="fade-in-up delay-3">Transforme sua operação com N8N!</h3>
+            </div>
+            <div class="slide-indicator">05 / 05</div>
+        </div>
+
+        <!-- Navigation -->
+        <div class="navigation">
+            <button class="nav-btn" onclick="previousSlide()">← Anterior</button>
+            <button class="nav-btn" onclick="nextSlide()">Próximo →</button>
+        </div>
+
+        <!-- Navigation Dots -->
+        <div class="nav-dots">
+            <div class="nav-dot active" onclick="goToSlide(0)"></div>
+            <div class="nav-dot" onclick="goToSlide(1)"></div>
+            <div class="nav-dot" onclick="goToSlide(2)"></div>
+            <div class="nav-dot" onclick="goToSlide(3)"></div>
+            <div class="nav-dot" onclick="goToSlide(4)"></div>
+        </div>
+    </div>
+
+    <script>
+        // Generate particles
+        function createParticles() {
+            const particlesContainer = document.getElementById('particles');
+            const particleCount = 50;
+            
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 20 + 's';
+                particle.style.animationDuration = (15 + Math.random() * 10) + 's';
+                particlesContainer.appendChild(particle);
+            }
+        }
+
+        createParticles();
+
+        // Slide navigation
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const dots = document.querySelectorAll('.nav-dot');
+        const totalSlides = slides.length;
+
+        function showSlide(index) {
+            slides.forEach((slide, i) => {
+                slide.classList.remove('active', 'prev');
+                if (i < index) {
+                    slide.classList.add('prev');
+                }
+            });
+
+            slides[index].classList.add('active');
+
+            dots.forEach((dot, i) => {
+                dot.classList.toggle('active', i === index);
+            });
+
+            currentSlide = index;
+
+            // Reset animations for the current slide
+            const currentSlideElement = slides[index];
+            const animatedElements = currentSlideElement.querySelectorAll('.fade-in-up');
+            animatedElements.forEach((el) => {
+                el.style.animation = 'none';
+                el.offsetHeight; // Trigger reflow
+                el.style.animation = null;
+            });
+        }
+
+        function nextSlide() {
+            const next = currentSlide + 1;
+            if (next < totalSlides) {
+                showSlide(next);
+            } else {
+                showSlide(0); // Loop back to first slide
+            }
+        }
+
+        function previousSlide() {
+            const prev = (currentSlide - 1 + totalSlides) % totalSlides;
+            showSlide(prev);
+        }
+
+        function goToSlide(index) {
+            showSlide(index);
+        }
+
+        // Initialize
+        showSlide(0);
+
+        // Prevent context menu
+        document.addEventListener('contextmenu', (e) => {
+            e.preventDefault();
+        });
+    </script>
+</body>
+</html>

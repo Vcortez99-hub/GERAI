@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nossa Equipe - Darede</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --darede-primary: #11713F;
+            --darede-secondary: #0D512E;
+            --darede-accent: #F1A22D;
+            --darede-light: #E7E6E6;
+            --darede-gray: #757070;
+            --darede-dark: #4F4D52;
+            --darede-darker: #1a1a1a;
+            --darede-white: #ffffff;
+            --darede-gradient: linear-gradient(135deg, #11713F 0%, #0D512E 100%);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+            background: var(--darede-darker);
+            color: var(--darede-light);
+            overflow-x: hidden;
+        }
+
+        /* Navigation Dots */
+        .nav-dots {
+            position: fixed;
+            right: 30px;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 100;
+        }
+
+        .dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            margin: 15px 0;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .dot.active {
+            background: var(--darede-primary);
+            transform: scale(1.3);
+        }
+
+        /* Sections */
+        .section {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 60px 20px;
+            position: relative;
+        }
+
+        /* Hero Section */
+        .hero-section {
+            background: radial-gradient(circle at 20% 50%, rgba(4, 164, 103, 0.3) 0%, transparent 50%),
+                        radial-gradient(circle at 80% 50%, rgba(241, 162, 45, 0.2) 0%, transparent 50%);
+        }
+
+        .logo-darede {
+            position: absolute;
+            top: 40px;
+            left: 40px;
+        }
+
+        .logo-darede img {
+            height: 40px;
+        }
+
+        .hero-content {
+            text-align: center;
+            max-width: 900px;
+            animation: fadeInUp 1s ease-out;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .hero-badge {
+            display: inline-block;
+            padding: 10px 25px;
+            background: var(--darede-gradient);
+            border-radius: 30px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 30px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        h1 {
+            font-size: 3.5rem;
+            font-weight: 800;
+            margin-bottom: 20px;
+            background: var(--darede-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero-subtitle {
+            font-size: 1.3rem;
+            color: var(--darede-gray);
+            line-height: 1.6;
+            margin-bottom: 40px;
+        }
+
+        /* Stats */
+        .stats-container {
+            display: flex;
+            justify-content: center;
+            gap: 60px;
+            margin-top: 50px;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 3rem;
+            font-weight: bold;
+            background: var(--darede-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            display: block;
+        }
+
+        .stat-label {
+            color: var(--darede-gray);
+            font-size: 0.95rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Team Grid Section */
+        .team-section {
+            background: linear-gradient(180deg, var(--darede-darker) 0%, #0a0a0a 100%);
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 60px;
+        }
+
+        .section-title {
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+            color: var(--darede-light);
+        }
+
+        .section-subtitle {
+            font-size: 1.1rem;
+            color: var(--darede-gray);
+        }
+
+        .team-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 30px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .team-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 30px;
+            text-align: center;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .team-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: var(--darede-gradient);
+            transform: scaleX(0);
+            transition: transform 0.3s ease;
+        }
+
+        .team-card:hover {
+            transform: translateY(-10px);
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .team-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .member-avatar {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: var(--darede-gradient);
+            margin: 0 auto 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            color: white;
+            position: relative;
+        }
+
+        .member-avatar img {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .member-name {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: var(--darede-light);
+            margin-bottom: 5px;
+        }
+
+        .member-role {
+            color: var(--darede-primary);
+            font-size: 0.95rem;
+            margin-bottom: 15px;
+        }
+
+        .member-bio {
+            color: var(--darede-gray);
+            font-size: 0.9rem;
+            line-height: 1.5;
+            margin-bottom: 20px;
+        }
+
+        .member-socials {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        .social-link {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            color: var(--darede-light);
+            transition: all 0.3s ease;
+        }
+
+        .social-link:hover {
+            background: var(--darede-gradient);
+            border-color: transparent;
+            transform: translateY(-3px);
+        }
+
+        /* Departments Section */
+        .departments-section {
+            background: var(--darede-darker);
+        }
+
+        .departments-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .department-card {
+            background: linear-gradient(135deg, rgba(4, 164, 103, 0.1) 0%, rgba(0, 176, 80, 0.05) 100%);
+            border: 1px solid rgba(4, 164, 103, 0.2);
+            border-radius: 15px;
+            padding: 35px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .department-card:hover {
+            transform: scale(1.05);
+            border-color: var(--darede-primary);
+            box-shadow: 0 15px 30px rgba(4, 164, 103, 0.2);
+        }
+
+        .department-icon {
+            font-size: 3rem;
+            margin-bottom: 20px;
+            display: block;
+        }
+
+        .department-name {
+            font-size: 1.5rem;
+            color: var(--darede-light);
+            margin-bottom: 10px;
+        }
+
+        .department-count {
+            color: var(--darede-primary);
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+
+        .department-description {
+            color: var(--darede-gray);
+            line-height: 1.5;
+        }
+
+        /* Culture Section */
+        .culture-section {
+            background: linear-gradient(135deg, #0a0a0a 0%, var(--darede-darker) 100%);
+        }
+
+        .culture-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 40px;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .culture-card {
+            background: rgba(255, 255, 255, 0.03);
+            border-left: 4px solid var(--darede-primary);
+            padding: 30px;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .culture-card:hover {
+            transform: translateX(10px);
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .culture-icon {
+            font-size: 2rem;
+            margin-bottom: 15px;
+            display: block;
+        }
+
+        .culture-title {
+            font-size: 1.3rem;
+            color: var(--darede-light);
+            margin-bottom: 10px;
+        }
+
+        .culture-text {
+            color: var(--darede-gray);
+            line-height: 1.6;
+        }
+
+        /* CTA Section */
+        .cta-section {
+            background: var(--darede-gradient);
+            padding: 80px 20px;
+            text-align: center;
+        }
+
+        .cta-content h2 {
+            font-size: 2.5rem;
+            color: white;
+            margin-bottom: 20px;
+        }
+
+        .cta-content p {
+            font-size: 1.2rem;
+            color: rgba(255, 255, 255, 0.9);
+            margin-bottom: 30px;
+        }
+
+        .cta-button {
+            padding: 15px 40px;
+            background: white;
+            color: var(--darede-primary);
+            text-decoration: none;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 1.1rem;
+            display: inline-block;
+            transition: all 0.3s ease;
+        }
+
+        .cta-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2.5rem;
+            }
+
+            .stats-container {
+                flex-direction: column;
+                gap: 30px;
+            }
+
+            .team-grid,
+            .departments-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .culture-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .nav-dots {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation Dots -->
+    <div class="nav-dots">
+        <div class="dot active"></div>
+        <div class="dot"></div>
+        <div class="dot"></div>
+        <div class="dot"></div>
+        <div class="dot"></div>
+    </div>
+
+    <!-- Hero Section -->
+    <section class="section hero-section">
+        <div class="logo-darede">
+            <img src="https://lps-geral.s3.us-east-1.amazonaws.com/agente-ia-empresas/assets/logo-darede-white.png" alt="Darede">
+        </div>
+        <div class="hero-content">
+            <span class="hero-badge">Nossa Equipe</span>
+            <h1>Conheça os Talentos que Fazem a Diferença</h1>
+            <p class="hero-subtitle">
+                Profissionais apaixonados, unidos por um propósito: transformar ideias em realidade e criar soluções que impactam positivamente milhares de pessoas.
+            </p>
+            <div class="stats-container">
+                <div class="stat-item">
+                    <span class="stat-number">150+</span>
+                    <span class="stat-label">Profissionais</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number">8</span>
+                    <span class="stat-label">Departamentos</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number">95%</span>
+                    <span class="stat-label">Satisfação</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Team Grid Section -->
+    <section class="section team-section">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title">Liderança Executiva</h2>
+                <p class="section-subtitle">Visionários que guiam nossa jornada de sucesso</p>
+            </div>
+            <div class="team-grid">
+                <div class="team-card">
+                    <div class="member-avatar">CEO</div>
+                    <h3 class="member-name">Carlos Silva</h3>
+                    <p class="member-role">CEO & Fundador</p>
+                    <p class="member-bio">20+ anos de experiência em tecnologia e inovação, liderando transformações digitais em grandes empresas.</p>
+                    <div class="member-socials">
+                        <a href="#" class="social-link">in</a>
+                        <a href="#" class="social-link">@</a>
+                    </div>
+                </div>
+                <div class="team-card">
+                    <div class="member-avatar">CTO</div>
+                    <h3 class="member-name">Ana Costa</h3>
+                    <p class="member-role">CTO</p>
+                    <p class="member-bio">Especialista em arquitetura de sistemas e IA, com passagem por empresas do Vale do Silício.</p>
+                    <div class="member-socials">
+                        <a href="#" class="social-link">in</a>
+                        <a href="#" class="social-link">@</a>
+                    </div>
+                </div>
+                <div class="team-card">
+                    <div class="member-avatar">CFO</div>
+                    <h3 class="member-name">Roberto Mendes</h3>
+                    <p class="member-role">CFO</p>
+                    <p class="member-bio">MBA em Finanças por Harvard, expertise em gestão estratégica e crescimento sustentável.</p>
+                    <div class="member-socials">
+                        <a href="#" class="social-link">in</a>
+                        <a href="#" class="social-link">@</a>
+                    </div>
+                </div>
+                <div class="team-card">
+                    <div class="member-avatar">CMO</div>
+                    <h3 class="member-name">Juliana Santos</h3>
+                    <p class="member-role">CMO</p>
+                    <p class="member-bio">Pioneira em marketing digital e growth hacking, com cases de sucesso em startups unicórnio.</p>
+                    <div class="member-socials">
+                        <a href="#" class="social-link">in</a>
+                        <a href="#" class="social-link">@</a>
+                    </div>
+                </div>
+                <div class="team-card">
+                    <div class="member-avatar">COO</div>
+                    <h3 class="member-name">Pedro Oliveira</h3>
+                    <p class="member-role">COO</p>
+                    <p class="member-bio">Mestre em Engenharia de Produção, especialista em otimização de processos e metodologias ágeis.</p>
+                    <div class="member-socials">
+                        <a href="#" class="social-link">in</a>
+                        <a href="#" class="social-link">@</a>
+                    </div>
+                </div>
+                <div class="team-card">
+                    <div class="member-avatar">HR</div>
+                    <h3 class="member-name">Marina Lima</h3>
+                    <p class="member-role">Head of People</p>
+                    <p class="member-bio">Psicóloga organizacional com foco em cultura e desenvolvimento de talentos de alta performance.</p>
+                    <div class="member-socials">
+                        <a href="#" class="social-link">in</a>
+                        <a href="#" class="social-link">@</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Departments Section -->
+    <section class="section departments-section">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title">Nossos Departamentos</h2>
+                <p class="section-subtitle">Áreas especializadas trabalhando em sinergia</p>
+            </div>
+            <div class="departments-grid">
+                <div class="department-card">
+                    <span class="department-icon">▲</span>
+                    <h3 class="department-name">Tecnologia</h3>
+                    <p class="department-count">45 profissionais</p>
+                    <p class="department-description">Desenvolvimento de software, infraestrutura, segurança e inovação tecnológica.</p>
+                </div>
+                <div class="department-card">
+                    <span class="department-icon">◆</span>
+                    <h3 class="department-name">Design & UX</h3>
+                    <p class="department-count">22 profissionais</p>
+                    <p class="department-description">Criação de experiências intuitivas e interfaces que encantam nossos usuários.</p>
+                </div>
+                <div class="department-card">
+                    <span class="department-icon">■</span>
+                    <h3 class="department-name">Marketing & Vendas</h3>
+                    <p class="department-count">35 profissionais</p>
+                    <p class="department-description">Estratégias de crescimento, aquisição de clientes e expansão de mercado.</p>
+                </div>
+                <div class="department-card">
+                    <span class="department-icon">●</span>
+                    <h3 class="department-name">Customer Success</h3>
+                    <p class="department-count">28 profissionais</p>
+                    <p class="department-description">Garantindo o sucesso e satisfação de cada cliente em sua jornada.</p>
+                </div>
+                <div class="department-card">
+                    <span class="department-icon">▪</span>
+                    <h3 class="department-name">Data & Analytics</h3>
+                    <p class="department-count">18 profissionais</p>
+                    <p class="department-description">Transformando dados em insights estratégicos para tomada de decisão.</p>
+                </div>
+                <div class="department-card">
+                    <span class="department-icon">◈</span>
+                    <h3 class="department-name">Jurídico & Compliance</h3>
+                    <p class="department-count">12 profissionais</p>
+                    <p class="department-description">Proteção legal, conformidade regulatória e governança corporativa.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Culture Section -->
+    <section class="section culture-section">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title">Nossa Cultura</h2>
+                <p class="section-subtitle">Valores que nos definem e nos movem</p>
+            </div>
+            <div class="culture-grid">
+                <div class="culture-card">
+                    <span class="culture-icon">▲</span>
+                    <h3 class="culture-title">Inovação Constante</h3>
+                    <p class="culture-text">Desafiamos o status quo diariamente, buscando sempre novas formas de resolver problemas.</p>
+                </div>
+                <div class="culture-card">
+                    <span class="culture-icon">◆</span>
+                    <h3 class="culture-title">Colaboração</h3>
+                    <p class="culture-text">Acreditamos que juntos somos mais fortes. Valorizamos o trabalho em equipe e a diversidade de ideias.</p>
+                </div>
+                <div class="culture-card">
+                    <span class="culture-icon">■</span>
+                    <h3 class="culture-title">Aprendizado Contínuo</h3>
+                    <p class="culture-text">Investimos no desenvolvimento pessoal e profissional de cada membro da equipe.</p>
+                </div>
+                <div class="culture-card">
+                    <span class="culture-icon">●</span>
+                    <h3 class="culture-title">Excelência</h3>
+                    <p class="culture-text">Buscamos a perfeição em tudo que fazemos, sempre entregando além das expectativas.</p>
+                </div>culture-card">
+                    <span class="culture-icon">✨</span>
+                    <h3 class="culture-title">Excelência</h3>
+                    <p class="culture-text">Buscamos a perfeição em tudo que fazemos, sempre entregando além das expectativas.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="cta-section">
+        <div class="cta-content">
+            <h2>Faça Parte do Nosso Time</h2>
+            <p>Estamos sempre em busca de talentos extraordinários para nossa equipe</p>
+            <a href="#" class="cta-button">Ver Vagas Abertas</a>
+        </div>
+    </section>
+
+    <script>
+        // Navigation dots functionality
+        const dots = document.querySelectorAll('.dot');
+        const sections = document.querySelectorAll('.section');
+        
+        dots.forEach((dot, index) => {
+            dot.addEventListener('click', () => {
+                sections[index].scrollIntoView({ behavior: 'smooth' });
+            });
+        });
+
+        // Update active dot on scroll
+        window.addEventListener('scroll', () => {
+            let current = 0;
+            sections.forEach((section, index) => {
+                const rect = section.getBoundingClientRect();
+                if (rect.top <= window.innerHeight / 2 && rect.bottom >= window.innerHeight / 2) {
+                    current = index;
+                }
+            });
+            
+            dots.forEach((dot, index) => {
+                dot.classList.toggle('active', index === current);
+            });
+        });
+    </script>
+</body>
+</html>

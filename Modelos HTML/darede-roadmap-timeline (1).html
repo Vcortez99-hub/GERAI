@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Roadmap Estratégico 2025 - Darede</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --darede-primary: #11713F;
+            --darede-secondary: #0D512E;
+            --darede-accent: #F1A22D;
+            --darede-light: #E7E6E6;
+            --darede-gray: #757070;
+            --darede-dark: #4F4D52;
+            --darede-darker: #1a1a1a;
+            --darede-white: #ffffff;
+            --darede-gradient: linear-gradient(135deg, #11713F 0%, #0D512E 100%);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+            background: linear-gradient(135deg, #0a0a0a 0%, var(--darede-darker) 100%);
+            color: var(--darede-light);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Header */
+        .header {
+            background: rgba(26, 26, 26, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 30px 40px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo-darede img {
+            height: 35px;
+        }
+
+        .header-info {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .year-selector {
+            padding: 10px 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 25px;
+            color: var(--darede-light);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .year-selector:hover,
+        .year-selector.active {
+            background: var(--darede-gradient);
+            border-color: transparent;
+        }
+
+        /* Main Container */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        /* Title Section */
+        .title-section {
+            text-align: center;
+            margin-bottom: 60px;
+        }
+
+        .main-title {
+            font-size: 3rem;
+            font-weight: 700;
+            background: var(--darede-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 20px;
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            color: var(--darede-gray);
+        }
+
+        /* Timeline Container */
+        .timeline-container {
+            position: relative;
+            padding: 40px 0;
+        }
+
+        /* Horizontal Timeline Line */
+        .timeline-line {
+            position: absolute;
+            top: 50%;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, 
+                var(--darede-primary) 0%, 
+                var(--darede-secondary) 50%, 
+                var(--darede-accent) 100%);
+            transform: translateY(-50%);
+            z-index: 1;
+        }
+
+        /* Quarters Grid */
+        .quarters-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .quarter-section {
+            position: relative;
+        }
+
+        .quarter-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .quarter-dot {
+            width: 20px;
+            height: 20px;
+            background: var(--darede-primary);
+            border: 4px solid var(--darede-darker);
+            border-radius: 50%;
+            margin: 0 auto 15px;
+            position: relative;
+            z-index: 3;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+        }
+
+        .quarter-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--darede-light);
+            margin-bottom: 5px;
+        }
+
+        .quarter-period {
+            font-size: 0.9rem;
+            color: var(--darede-gray);
+        }
+
+        /* Milestone Cards */
+        .milestones {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .milestone-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 20px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .milestone-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 3px;
+            height: 100%;
+            background: var(--darede-gradient);
+            transform: scaleY(0);
+            transition: transform 0.3s ease;
+        }
+
+        .milestone-card:hover {
+            transform: translateY(-3px);
+            background: rgba(255, 255, 255, 0.05);
+            border-color: var(--darede-primary);
+        }
+
+        .milestone-card:hover::before {
+            transform: scaleY(1);
+        }
+
+        .milestone-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .milestone-icon {
+            font-size: 1.5rem;
+        }
+
+        .milestone-status {
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .status-completed {
+            background: rgba(0, 176, 80, 0.2);
+            color: var(--darede-secondary);
+        }
+
+        .status-progress {
+            background: rgba(241, 162, 45, 0.2);
+            color: var(--darede-accent);
+        }
+
+        .status-planned {
+            background: rgba(153, 153, 153, 0.2);
+            color: var(--darede-gray);
+        }
+
+        .milestone-title {
+            font-size: 1.1rem;
+            color: var(--darede-light);
+            margin-bottom: 8px;
+        }
+
+        .milestone-description {
+            font-size: 0.9rem;
+            color: var(--darede-gray);
+            line-height: 1.4;
+        }
+
+        /* Statistics Section */
+        .stats-section {
+            margin-top: 60px;
+            padding: 40px;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 30px;
+            text-align: center;
+        }
+
+        .stat-item {
+            padding: 20px;
+        }
+
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: bold;
+            background: var(--darede-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            display: block;
+            margin-bottom: 10px;
+        }
+
+        .stat-label {
+            color: var(--darede-gray);
+            font-size: 0.95rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Key Initiatives */
+        .initiatives-section {
+            margin-top: 60px;
+        }
+
+        .initiatives-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .initiatives-title {
+            font-size: 2rem;
+            color: var(--darede-light);
+            margin-bottom: 10px;
+        }
+
+        .initiatives-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 25px;
+        }
+
+        .initiative-card {
+            background: linear-gradient(135deg, rgba(4, 164, 103, 0.1) 0%, rgba(0, 176, 80, 0.05) 100%);
+            border: 1px solid rgba(4, 164, 103, 0.2);
+            border-radius: 15px;
+            padding: 30px;
+            transition: all 0.3s ease;
+        }
+
+        .initiative-card:hover {
+            transform: scale(1.02);
+            box-shadow: 0 10px 30px rgba(4, 164, 103, 0.2);
+        }
+
+        .initiative-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .initiative-icon {
+            width: 50px;
+            height: 50px;
+            background: var(--darede-gradient);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .initiative-title {
+            font-size: 1.3rem;
+            color: var(--darede-light);
+        }
+
+        .initiative-description {
+            color: var(--darede-gray);
+            line-height: 1.5;
+            margin-bottom: 20px;
+        }
+
+        .initiative-progress {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            height: 8px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: var(--darede-gradient);
+            border-radius: 10px;
+            transition: width 1s ease;
+        }
+
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 10px;
+            font-size: 0.85rem;
+        }
+
+        .progress-text {
+            color: var(--darede-gray);
+        }
+
+        .progress-percentage {
+            color: var(--darede-primary);
+            font-weight: 600;
+        }
+
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .quarters-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 40px;
+            }
+
+            .timeline-line {
+                display: none;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                gap: 20px;
+            }
+
+            .main-title {
+                font-size: 2rem;
+            }
+
+            .quarters-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .initiatives-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <div class="logo-darede">
+                <img src="https://lps-geral.s3.us-east-1.amazonaws.com/agente-ia-empresas/assets/logo-darede-white.png" alt="Darede">
+            </div>
+            <div class="header-info">
+                <button class="year-selector active">2025</button>
+                <button class="year-selector">2026</button>
+                <button class="year-selector">2027</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <div class="container">
+        <!-- Title Section -->
+        <section class="title-section">
+            <h1 class="main-title">Roadmap Estratégico 2025</h1>
+            <p class="subtitle">Nosso plano de evolução e crescimento para o próximo ano</p>
+        </section>
+
+        <!-- Timeline -->
+        <section class="timeline-container">
+            <div class="timeline-line"></div>
+            <div class="quarters-grid">
+                <!-- Q1 -->
+                <div class="quarter-section">
+                    <div class="quarter-header">
+                        <div class="quarter-dot"></div>
+                        <h3 class="quarter-title">Q1 2025</h3>
+                        <p class="quarter-period">Janeiro - Março</p>
+                    </div>
+                    <div class="milestones">
+                        <div class="milestone-card">
+                            <div class="milestone-header">
+                                <span class="milestone-icon">▲</span>
+                                <span class="milestone-status status-completed">Concluído</span>
+                            </div>
+                            <h4 class="milestone-title">Lançamento Plataforma 2.0</h4>
+                            <p class="milestone-description">Nova versão com interface renovada e recursos de IA</p>
+                        </div>
+                        <div class="milestone-card">
+                            <div class="milestone-header">
+                                <span class="milestone-icon">●</span>
+                                <span class="milestone-status status-progress">Em Progresso</span>
+                            </div>
+                            <h4 class="milestone-title">Expansão Internacional</h4>
+                            <p class="milestone-description">Entrada nos mercados da América Latina</p>
+                        </div>
+                        <div class="milestone-card">
+                            <div class="milestone-header">
+                                <span class="milestone-icon">◆</span>
+                                <span class="milestone-status status-planned">Planejado</span>
+                            </div>
+                            <h4 class="milestone-title">Parcerias Estratégicas</h4>
+                            <p class="milestone-description">Alianças com líderes do setor</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Q2 -->
+                <div class="quarter-section">
+                    <div class="quarter-header">
+                        <div class="quarter-dot"></div>
+                        <h3 class="quarter-title">Q2 2025</h3>
+                        <p class="quarter-period">Abril - Junho</p>
+                    </div>
+                    <div class="milestones">
+                        <div class="milestone-card">
+                            <div class="milestone-header">
+                                <span class="milestone-icon">■</span>
+                                <span class="milestone-status status-planned">Planejado</span>
+                            </div>
+                            <h4 class="milestone-title">IA Assistente Virtual</h4>
+                            <p class="milestone-description">Lançamento do assistente com processamento de linguagem natural</p>
+                        </div>
+                        <div class="milestone-card">
+                            <div class="milestone-header">
+                                <span class="milestone-icon">▪</span>
+                                <span class="milestone-status status-planned">Planejado</span>
+                            </div>
+                            <h4 class="milestone-title">App Mobile</h4>
+                            <p class="milestone-description">Versão mobile para iOS e Android</p>
+                        </div>
+                        <div class="milestone-card">
+                            <div class="milestone-header">
+                                <span class="milestone-icon">▲</span>
+                                <span class="milestone-status status-planned">Planejado</span>
+                            </div>
+                            <h4 class="milestone-title">Academy Launch</h4>
+                            <p class="milestone-description">Plataforma de treinamento e certificação</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Q3 -->
+                <div class="quarter-section">
+                    <div class="quarter-header">
+                        <div class="quarter-dot"></div>
+                        <h3 class="quarter-title">Q3 2025</h3>
+                        <p class="quarter-period">Julho - Setembro</p>
+                    </div>
+                    <div class="milestones">
+                        <div class="milestone-card">
+                            <div class="milestone-header">
+                                <span class="milestone-icon">🔗</span>
+                                <span class="milestone-status status-planned">Planejado</span>
+                            </div>
+                            <h4 class="milestone-title">Integração API v3</h4>
+                            <p class="milestone-description">Nova API com mais de 100 endpoints</p>
+                        </div>
+                        <div class="milestone-card">
+                            <div class="milestone-header">
+                                <span class="milestone-icon">📊</span>
+                                <span class="milestone-status status-planned">Planejado</span>
+                            </div>
+                            <h4 class="milestone-title">Analytics Avançado</h4>
+                            <p class="milestone-description">Dashboard com insights preditivos</p>
+                        </div>
+                        <div class="milestone-card">
+                            <div class="milestone-header">
+                                <span class="milestone-icon">🏢</span>
+                                <span class="milestone-status status-planned">Planejado</span>
+                            </div>
+                            <h4 class="milestone-title">Enterprise Edition</h4>
+                            <p class="milestone-description">Versão para grandes corporações</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Q4 -->
+                <div class="quarter-section">
+                    <div class="quarter-header">
+                        <div class="quarter-dot"></div>
+                        <h3 class="quarter-title">Q4 2025</h3>
+                        <p class="quarter-period">Outubro - Dezembro</p>
+                    </div>
+                    <div class="milestones">
+                        <div class="milestone-card">
+                            <div class="milestone-header">
+                                <span class="milestone-icon">🌟</span>
+                                <span class="milestone-status status-planned">Planejado</span>
+                            </div>
+                            <h4 class="milestone-title">Marketplace</h4>
+                            <p class="milestone-description">Ecossistema de plugins e extensões</p>
+                        </div>
+                        <div class="milestone-card">
+                            <div class="milestone-header">
+                                <span class="milestone-icon">🔐</span>
+                                <span class="milestone-status status-planned">Planejado</span>
+                            </div>
+                            <h4 class="milestone-title">Security Suite</h4>
+                            <p class="milestone-description">Recursos avançados de segurança e compliance</p>
+                        </div>
+                        <div class="milestone-card">
+                            <div class="milestone-header">
+                                <span class="milestone-icon">🎉</span>
+                                <span class="milestone-status status-planned">Planejado</span>
+                            </div>
+                            <h4 class="milestone-title">Conference 2025</h4>
+                            <p class="milestone-description">Evento anual com clientes e parceiros</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Statistics -->
+        <section class="stats-section">
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <span class="stat-value">15</span>
+                    <span class="stat-label">Grandes Releases</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-value">50+</span>
+                    <span class="stat-label">Novas Features</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-value">8</span>
+                    <span class="stat-label">Novos Mercados</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-value">200%</span>
+                    <span class="stat-label">Crescimento Projetado</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Key Initiatives -->
+        <section class="initiatives-section">
+            <div class="initiatives-header">
+                <h2 class="initiatives-title">Iniciativas Estratégicas</h2>
+            </div>
+            <div class="initiatives-grid">
+                <div class="initiative-card">
+                    <div class="initiative-header">
+                        <div class="initiative-icon">▲</div>
+                        <h3 class="initiative-title">Transformação Digital</h3>
+                    </div>
+                    <p class="initiative-description">
+                        Modernização completa da infraestrutura tecnológica, migração para cloud e adoção de práticas DevOps.
+                    </p>
+                    <div class="initiative-progress">
+                        <div class="progress-bar" style="width: 75%;"></div>
+                    </div>
+                    <div class="progress-label">
+                        <span class="progress-text">Progresso</span>
+                        <span class="progress-percentage">75%</span>
+                    </div>
+                </div>
+
+                <div class="initiative-card">
+                    <div class="initiative-header">
+                        <div class="initiative-icon">●</div>
+                        <h3 class="initiative-title">Expansão Global</h3>
+                    </div>
+                    <p class="initiative-description">
+                        Entrada em 8 novos mercados internacionais com foco em América Latina e Europa.
+                    </p>
+                    <div class="initiative-progress">
+                        <div class="progress-bar" style="width: 45%;"></div>
+                    </div>
+                    <div class="progress-label">
+                        <span class="progress-text">Progresso</span>
+                        <span class="progress-percentage">45%</span>
+                    </div>
+                </div>
+
+                <div class="initiative-card">
+                    <div class="initiative-header">
+                        <div class="initiative-icon">◆</div>
+                        <h3 class="initiative-title">IA & Automação</h3>
+                    </div>
+                    <p class="initiative-description">
+                        Implementação de inteligência artificial em todos os produtos e automação de processos internos.
+                    </p>
+                    <div class="initiative-progress">
+                        <div class="progress-bar" style="width: 60%;"></div>
+                    </div>
+                    <div class="progress-label">
+                        <span class="progress-text">Progresso</span>
+                        <span class="progress-percentage">60%</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+</body>
+</html>
