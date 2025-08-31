@@ -1,8 +1,10 @@
-# Gerador de HTML com IA
+# GERAI - Gerador de Apresentações HTML com IA
+
+🚀 **Sistema inteligente para geração automática de apresentações HTML profissionais usando GPT-4o-mini**
 
 ## 📋 Descrição
 
-Sistema avançado de geração de relatórios HTML com análise inteligente de dados usando IA. O sistema processa arquivos Excel, CSV e PDFs, gerando dashboards executivos com insights estratégicos automáticos.
+O GERAI é uma aplicação web completa que permite gerar apresentações HTML profissionais e interativas usando inteligência artificial. O sistema utiliza o modelo GPT-4o-mini da OpenAI para criar conteúdo personalizado baseado em templates pré-definidos.
 
 ## 🚀 Funcionalidades
 
